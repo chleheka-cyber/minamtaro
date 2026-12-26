@@ -60,9 +60,51 @@ body {
 
 header {
   text-align: center;
-  padding: 8px 0 18px;
+  padding: 0 0 4px;
   border-bottom: 1px solid var(--gold-dim);
-  margin-bottom: 20px;
+  margin-bottom: 16px;
+}
+
+.deck-mark {
+  display: block;
+  width: 112px;
+  height: 42px;
+  margin: 0 auto 4px;
+}
+
+.guide-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  color: var(--gold-bright);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.guide-link span {
+  border-left: 1px solid var(--gold-dim);
+  padding-left: 10px;
+  margin-left: 10px;
+  color: var(--cream);
+  font-weight: 400;
+}
+
+.guide-link::after, .sample summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: -4px 3px 0 10px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+.guide-link:hover, .sample summary:hover { color: #fff0c8; }
+.guide-link:focus-visible, .sample summary:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
 }
 
 h1 {
@@ -314,14 +356,6 @@ input[type="text"]:focus, input[type="number"]:focus {
   background: linear-gradient(180deg, rgba(23, 45, 39, 0.88) 0%, rgba(11, 22, 19, 0.92) 100%);
 }
 
-.dm-cta-title {
-  font-family: "Hahmlet", serif;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--gold-bright);
-  margin: 0 0 6px;
-}
-
 .dm-cta-note {
   font-size: 13px;
   color: var(--cream-muted);
@@ -330,8 +364,137 @@ input[type="text"]:focus, input[type="number"]:focus {
   word-break: keep-all;
 }
 
-#resultPanel { scroll-margin-top: 12px; }
-#resultPanel:not(.hidden) + .dm-cta-panel .dm-cta-title { display: none; }
+#resultPanel, #choices, #reader { scroll-margin-top: 12px; }
+.panel[tabindex="-1"]:focus { outline: none; border-color: var(--gold); }
+#resultPanel.hidden + .dm-cta-panel,
+#resultPanel.hidden ~ #reader .after-draw,
+#resultPanel:not(.hidden) ~ #reader .before-draw { display: none; }
+
+/* 미남타로 소개와 상담 안내 */
+.reader {
+  background: radial-gradient(ellipse at top right, #244338 0, transparent 54%), #0e1e1a;
+  word-break: keep-all;
+  padding: clamp(16px, 4vw, 24px);
+  line-height: 1.7;
+  font-size: 14px;
+}
+.reader h2 {
+  margin: 0 0 4px;
+  font: 700 clamp(18px, 4.8vw, 21px)/1.45 "Hahmlet", serif;
+  color: var(--gold-bright);
+  letter-spacing: -0.025em;
+}
+.qualifications {
+  color: var(--gold-bright);
+  font-size: 13px;
+  margin: 0;
+}
+.reader-intro { margin: 12px 0 0; }
+.reader-intro span { display: block; }
+.consult-info {
+  border-top: 1px solid var(--gold-dim);
+  margin: 16px 0 0;
+  padding-top: 14px;
+}
+.consult-terms {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0;
+}
+.consult-terms strong { color: var(--gold-bright); font-size: 15px; }
+.consult-terms span { color: var(--cream-muted); font-size: 13px; }
+.fees {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 9px 0 0;
+  text-align: center;
+  background: rgba(212,175,106,.075);
+  border-radius: 10px;
+  padding: 10px 0;
+}
+.fees-label { margin: 10px 0 0; color: var(--cream-muted); font-size: 13px; }
+.fees div + div { border-left: 1px solid var(--gold-dim); }
+.fees dt { color: var(--cream-muted); font-size: 13px; }
+.fees dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.sample {
+  margin: 18px 0 0;
+  border-top: 1px solid var(--gold-dim);
+  border-bottom: 1px solid var(--gold-dim);
+}
+.sample summary {
+  display: flex;
+  align-items: center;
+  min-height: 100px;
+  color: var(--gold-bright);
+  cursor: pointer;
+  list-style: none;
+  line-height: 1.5;
+  padding: 14px 0;
+}
+.sample summary::-webkit-details-marker { display: none; }
+.sample[open] summary::after { transform: rotate(225deg); margin-top: 4px; }
+.sample-caption { flex: 1; font-size: 12.5px; }
+.sample-caption strong {
+  display: block;
+  font-family: "Hahmlet", serif;
+  font-size: 16px;
+  color: var(--cream);
+  margin-top: 5px;
+}
+.sample-cards {
+  position: relative;
+  width: 86px;
+  flex: 0 0 86px;
+  height: 64px;
+  margin-right: 12px;
+}
+.sample-cards img {
+  position: absolute;
+  left: 24px;
+  width: 38px;
+  height: 64px;
+  border-radius: 4px;
+  border: 2px solid var(--parchment);
+  box-shadow: 0 2px 7px #07130e;
+  object-fit: cover;
+}
+.sample-cards img:first-child { transform: translate(-19px,3px) rotate(-14deg); }
+.sample-cards img:nth-child(2) { z-index: 1; transform: translateY(-2px); }
+.sample-cards img:last-child { transform: translate(19px,3px) rotate(14deg); }
+.sample-body { padding-bottom: 16px; }
+.sample-question { margin: 0 0 12px; }
+.sample-reply {
+  margin: 0;
+  border-left: 2px solid var(--gold);
+  padding: 0 0 0 14px;
+  color: #eee5cf;
+}
+.sample-reply p { margin: 0; }
+.sample-reply p + p { margin-top: 10px; }
+.reader-links { margin-top: 16px; text-align: center; }
+.reader-links a { display: flex; }
+.reader-links p { font-size: 13px; color: var(--cream-muted); margin: 10px 0 0; }
+.reader-return {
+  color: var(--gold-bright);
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin-top: 6px;
+}
+@media (max-width: 359px) {
+  .sample-cards { flex-basis: 68px; margin-right: 12px; transform: scale(.76); }
+  .sample-cards img { left: 15px; }
+  .sample-caption strong { font-size: 14px; }
+  .qualifications, .guide-link { font-size: 12px; }
+}
+@media (max-width: 319px) {
+  .sample-cards { display: none; }
+}
 
 .consultation {
   margin-top: 18px;
@@ -341,6 +504,11 @@ input[type="text"]:focus, input[type="number"]:focus {
 
 .consultation .panel-title { margin-bottom: 6px; }
 .consultation .field-label { line-height: 1.65; word-break: keep-all; }
+.consultation .field-label a {
+  display: inline-block;
+  color: var(--gold-bright);
+  text-underline-offset: 3px;
+}
 .consult-actions { grid-template-columns: 3fr 2fr; }
 .consult-actions .btn { padding: 0 10px; word-break: keep-all; }
 @media (max-width: 365px) {
@@ -350,15 +518,19 @@ input[type="text"]:focus, input[type="number"]:focus {
 #copyStatus { margin: 0; color: var(--gold-bright); }
 #copyStatus:not(:empty) { margin-top: 10px; }
 
-.color-note {
-  margin-top: 10px;
-  font-size: 13px;
-  color: var(--gold-bright);
-  padding: 9px 12px;
-  border-radius: 10px;
-  background: rgba(212, 175, 106, 0.1);
-  border: 1px solid rgba(212, 175, 106, 0.25);
+.color-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 7px;
 }
+.color-heading .field-label { margin: 0; }
+.color-note {
+  font-size: 12.5px;
+  color: var(--gold-bright);
+}
+.color-note .swatch { width: 12px; height: 12px; vertical-align: -1px; }
 
 .err {
   margin-top: 10px;
@@ -661,24 +833,50 @@ input[type="text"]:focus, input[type="number"]:focus {
 <body>
 <div class="wrap">
   <header>
+    <svg class="deck-mark" viewBox="0 0 112 42" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="foil" x1="0%" y1="0%" x2="70%" y2="100%">
+          <stop stop-color="#b28843"/><stop offset=".46" stop-color="#ffe7a7"/><stop offset="1" stop-color="#c2944f"/>
+        </linearGradient>
+        <path id="glint" d="M0-5Q.5-.5 4 0Q.5.5 0 5Q-.5.5-4 0Q-.5-.5 0-5Z"/>
+        <g id="back">
+          <rect x="45.5" y="3" width="21" height="32" rx="2.6" fill="#10251f" stroke="url(#foil)" stroke-width="1.4"/>
+          <rect x="48" y="5.5" width="16" height="27" rx="1" fill="none" stroke="url(#foil)" stroke-width=".7"/>
+          <path d="M49 11l4-4m6 0 4 4m0 16-4 4m-6 0-4-4" stroke="#d4af6a" stroke-width=".8"/>
+        </g>
+      </defs>
+      <use href="#back" transform="translate(-7 3) rotate(-23 56 33)"/>
+      <use href="#back" transform="translate(7 3) rotate(23 56 33)"/>
+      <use href="#back"/>
+      <g fill="#f7da93">
+        <use href="#glint" transform="translate(56 19) scale(1.35 1.65)"/>
+        <use href="#glint" x="20" y="17"/><use href="#glint" x="92" y="17"/>
+        <path d="M51 14l10 10m-10 0 10-10" stroke="#edcb7d" stroke-width=".8"/>
+        <circle cx="9" cy="22" r="1"/><circle cx="103" cy="22" r="1"/>
+        <circle cx="27" cy="29" r="1.1"/><circle cx="85" cy="29" r="1.1"/>
+      </g>
+    </svg>
     <h1>미남타로 78장 뽑기</h1>
     <p class="tagline">인생의 꽃길을 안내드립니다</p>
     <p class="subtitle">색 하나 · 숫자 3개(1~78)로 카드를 뽑아<br>미남타로 선생님께 상담을 신청해요</p>
+    <a class="guide-link" href="#reader">첫 질문 무료<span>선생님 소개와 상담 안내</span></a>
   </header>
 
-  <section class="panel">
+  <section class="panel" id="choices" tabindex="-1">
     <div class="panel-title">1. 주제와 지금 상태</div>
     <div class="row" id="topicRow"></div>
 
     <div class="field-group">
-      <label class="field-label" for="statusInput">상태 한 단어 (예: 재회 6개월, 짝사랑, 졸업, 고민 중)</label>
-      <input type="text" id="statusInput" placeholder="예: 재회 2주 / 짝사랑 / 이직 고민">
+      <label class="field-label" for="statusInput">지금 상황 한마디 (선택)</label>
+      <input type="text" id="statusInput" placeholder="헤어진 지 두 달 / 이직 고민 중">
     </div>
 
     <div class="field-group">
-      <span class="field-label" id="colorLabel">색 하나 고르기</span>
+      <div class="color-heading">
+        <span class="field-label" id="colorLabel">색 하나 고르기</span>
+        <div class="color-note hidden" id="colorNote"></div>
+      </div>
       <div class="color-grid" id="colorRow" role="group" aria-labelledby="colorLabel"></div>
-      <div class="color-note hidden" id="colorNote"></div>
     </div>
   </section>
 
@@ -703,7 +901,7 @@ input[type="text"]:focus, input[type="number"]:focus {
     <div class="err" id="errBox" role="status"></div>
   </section>
 
-  <section class="panel hidden" id="resultPanel">
+  <section class="panel hidden" id="resultPanel" tabindex="-1">
     <div class="panel-title">
       <span>3. 뽑힌 3장</span>
       <button type="button" class="chip" id="flipAllBtn" style="min-height:34px;padding:0 10px;font-size:12px;">모두 뒤집기</button>
@@ -718,7 +916,7 @@ input[type="text"]:focus, input[type="number"]:focus {
 
     <div class="consultation">
       <label class="panel-title" for="copyBox">4. 상담 신청</label>
-      <p class="field-label" id="copyGuide">아래 상담 내용을 복사한 후 미남타로 스레드 메시지로 보내주세요. 직접 카드를 해석해 드립니다.</p>
+      <p class="field-label" id="copyGuide">아래 내용을 복사해 스레드 메시지로 보내주세요. 첫 질문은 무료예요. <a href="#reader">상담료와 풀이 예시 보기</a></p>
       <textarea id="copyBox" class="copy-area" aria-describedby="copyGuide" rows="5" readonly></textarea>
     </div>
 
@@ -730,9 +928,53 @@ input[type="text"]:focus, input[type="number"]:focus {
   </section>
 
   <section class="panel dm-cta-panel">
-    <p class="dm-cta-title">더 깊은 풀이가 궁금하다면?</p>
     <a class="btn btn-dm" style="width:100%;" id="dmFooterLink" href="https://www.threads.com/@minamtaro" target="_blank" rel="noopener noreferrer">미남타로 스레드 열기</a>
     <p class="dm-cta-note">@minamtaro 프로필에서 ‘메시지’를 누른 뒤<br>복사한 내용을 붙여넣고 보내주세요.</p>
+  </section>
+
+  <section class="panel reader" id="reader" tabindex="-1" aria-labelledby="readerTitle">
+    <h2 id="readerTitle">안녕하세요, 미남타로입니다</h2>
+    <p class="qualifications">타로 마스터 1급 · 타로 심리상담사 1급</p>
+    <p class="reader-intro">
+      <span>고민 한마디로 시작하셔도 돼요.</span>
+      고르신 색과 카드 세 장을 함께 읽고, 지금 해볼 수 있는 일을 스레드 메시지로 직접 말씀드려요.
+    </p>
+
+    <div class="consult-info">
+      <p class="consult-terms"><strong>첫 질문 무료</strong><span>평일 저녁 · 주말 상담</span></p>
+      <p class="fees-label" id="feesLabel">추가 상담 요금</p>
+      <dl class="fees" aria-labelledby="feesLabel">
+        <div><dt>10분</dt><dd>3,000원</dd></div>
+        <div><dt>20분</dt><dd>6,000원</dd></div>
+        <div><dt>30분</dt><dd>9,000원</dd></div>
+      </dl>
+    </div>
+
+    <details class="sample">
+      <summary>
+        <span class="sample-cards" aria-hidden="true">
+          <img src="cards/42.jpg" alt="" loading="lazy" width="38" height="64">
+          <img src="cards/10.jpg" alt="" loading="lazy" width="38" height="64">
+          <img src="cards/15.jpg" alt="" loading="lazy" width="38" height="64">
+        </span>
+        <span class="sample-caption">상담 예시 · 가상 사연<strong>“먼저 연락해도 될까요?”</strong></span>
+      </summary>
+      <div class="sample-body">
+        <p class="sample-question">헤어진 지 한 달 됐어요. 오늘 둘이 자주 가던 카페 앞에서 ‘잘 지내?’라고 썼다 지웠다 했어요.</p>
+        <div class="sample-reply">
+          <p>안녕하세요~ 질문자님<br>오늘은 그 문자를 메모장에만 써두셨으면 해요</p>
+          <p>세 장을 보니 둘이 마주 앉아 웃던 때가 먼저 떠오르네요. 그때가 그리운 건지, 지금 그 사람과 다시 시작하고 싶은 건지 하루만 시간을 두고 살펴보세요.</p>
+          <p>내일도 안부가 궁금하고 답이 없어도 괜찮겠다 싶으면, 그때 짧게 한마디 건네 보세요.</p>
+        </div>
+      </div>
+    </details>
+
+    <div class="reader-links">
+      <a class="before-draw btn btn-dm" href="https://www.threads.com/@minamtaro" target="_blank" rel="noopener noreferrer">미남타로 스레드 열기</a>
+      <p class="before-draw">@minamtaro 프로필에서 ‘메시지’를 눌러 주세요.<br>본명과 연락처는 적지 않으셔도 돼요.</p>
+      <a class="before-draw reader-return" href="#choices">카드 뽑으러 가기</a>
+      <a class="after-draw btn btn-secondary" href="#resultPanel">내 카드와 상담 내용 보기</a>
+    </div>
   </section>
 
   <section class="panel">
