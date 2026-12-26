@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>미남타로 78장 뽑기</title>
+<style>
+/*
+  디자인 컨셉 탐색 (3가지 다른 물성과 색)
+  1. 흑녹색 벨벳 타로 천 + 금박 테두리 카드 (점술가의 나무 책상)
+  2. 짙은 자주색 찻집 커튼 + 촛불 유리구슬
+  3. 짙은 먹빛 밤하늘 별자리판 + 놋쇠 링
+  선택: ① 흑녹색 벨벳 타로 천(#10201C) 위에 앤티크 금박(#D4AF6A) 테두리와
+        따뜻한 양피지(#F5EFE1) 카드 앞면을 올려, 손에 쥔 진짜 타로판처럼 보이게 함.
+*/
+
+:root {
+  --felt: #10201c;
+  --felt-deep: #0b1613;
+  --felt-soft: #172d27;
+  --gold: #d4af6a;
+  --gold-bright: #ebd094;
+  --gold-dim: rgba(212, 175, 106, 0.32);
+  --parchment: #f5efe1;
+  --ink: #1e2421;
+  --ink-muted: #5a625e;
+  --cream: #f4efe4;
+  --cream-muted: rgba(244, 239, 228, 0.72);
+  --danger: #d95b5b;
+  --danger-bg: rgba(217, 91, 91, 0.16);
+  --fire: #e37b4f;
+  --water: #5fa0d8;
+  --air: #9ec0c9;
+  --earth: #7db47c;
+  --major: #d4af6a;
+  --radius: 16px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: radial-gradient(ellipse at 50% 0%, #1b362f 0%, var(--felt) 48%, var(--felt-deep) 100%);
+  color: var(--cream);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+body {
+  padding: max(18px, env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));
+}
+
+.wrap {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+header {
+  text-align: center;
+  padding: 8px 0 18px;
+  border-bottom: 1px solid var(--gold-dim);
+  margin-bottom: 20px;
+}
+
+h1 {
+  font-family: "Hahmlet", serif;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--gold-bright);
+  margin: 0 0 6px;
+}
+
+.subtitle {
+  font-size: 13.5px;
+  color: var(--cream-muted);
+  margin: 0;
+}
+
+.panel {
+  background: rgba(11, 22, 19, 0.56);
+  border: 1px solid var(--gold-dim);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.panel-title {
+  font-family: "Hahmlet", serif;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: var(--gold-bright);
+  margin: 0 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--gold-dim);
+  background: rgba(23, 45, 39, 0.7);
+  color: var(--cream);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.chip:active { transform: scale(0.96); }
+.chip.active {
+  background: var(--gold);
+  color: #161d1a;
+  border-color: var(--gold-bright);
+  font-weight: 600;
+}
+
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.45);
+  flex-shrink: 0;
+}
+
+.field-group {
+  margin-top: 14px;
+}
+
+.field-label {
+  display: block;
+  font-size: 13px;
+  color: var(--cream-muted);
+  margin-bottom: 6px;
+}
+
+input[type="text"], input[type="number"] {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--gold-dim);
+  background: rgba(11, 22, 19, 0.85);
+  color: var(--cream);
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+}
+
+input[type="text"]:focus, input[type="number"]:focus {
+  border-color: var(--gold-bright);
+}
+
+.num-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.num-box {
+  text-align: center;
+  font-family: "JetBrains Mono", monospace !important;
+  font-size: 20px !important;
+  font-weight: 700;
+  color: var(--gold-bright) !important;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.btn {
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid var(--gold);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-decoration: none;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.btn:active { transform: scale(0.97); }
+
+.btn-primary {
+  background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+  color: #161d1a;
+  border-color: var(--gold-bright);
+}
+
+.btn-secondary {
+  background: rgba(23, 45, 39, 0.85);
+  color: var(--gold-bright);
+}
+
+.btn-full {
+  grid-column: 1 / -1;
+}
+
+.btn-dm {
+  background: linear-gradient(180deg, #ebd094 0%, #c9a157 100%);
+  color: #10201c;
+  border-color: #f3dda8;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 4px 16px rgba(212, 175, 106, 0.28);
+}
+
+.dm-cta-panel {
+  text-align: center;
+  border-color: rgba(212, 175, 106, 0.52);
+  background: linear-gradient(180deg, rgba(23, 45, 39, 0.88) 0%, rgba(11, 22, 19, 0.92) 100%);
+}
+
+.dm-cta-title {
+  font-family: "Hahmlet", serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gold-bright);
+  margin: 0 0 6px;
+}
+
+.dm-cta-note {
+  font-size: 12.5px;
+  color: var(--cream-muted);
+  margin: 8px 0 0;
+  line-height: 1.45;
+}
+
+.color-note {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--gold-bright);
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(212, 175, 106, 0.1);
+  border: 1px solid rgba(212, 175, 106, 0.25);
+}
+
+.err {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #ff9c9c;
+  min-height: 18px;
+}
+
+/* 카드 3장 스프레드 (RWS 이미지 카드) */
+.spread {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 6px 0 14px;
+}
+
+@media (max-width: 460px) {
+  .spread { gap: 7px; }
+}
+
+.slot {
+  position: relative;
+  border-radius: 14px;
+  cursor: pointer;
+  perspective: 900px;
+  min-width: 0;
+}
+
+.slot-inner {
+  display: grid;
+  border-radius: 14px;
+  transition: transform 0.35s ease;
+  transform-style: preserve-3d;
+  position: relative;
+}
+
+.slot.flipped .slot-inner {
+  transform: rotateY(180deg);
+}
+
+.face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.face-back {
+  background: repeating-linear-gradient(
+    45deg,
+    #142924,
+    #142924 10px,
+    #19342d 10px,
+    #19342d 20px
+  );
+  border: 2px solid var(--gold);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  padding: 12px 6px;
+  min-height: 170px;
+}
+
+.back-role {
+  font-size: clamp(10px, 2.9vw, 12.5px);
+  color: var(--gold-bright);
+  line-height: 1.2;
+}
+
+.back-num {
+  font-family: "JetBrains Mono", monospace;
+  font-size: clamp(20px, 6.4vw, 30px);
+  font-weight: 700;
+  color: var(--gold-bright);
+  line-height: 1.1;
+}
+
+.back-hint {
+  font-size: clamp(9.5px, 2.7vw, 12px);
+  color: var(--cream-muted);
+}
+
+.face-front {
+  transform: rotateY(180deg);
+  background: var(--parchment);
+  color: var(--ink);
+  border: 2px solid var(--gold);
+  padding: 6px 6px 8px;
+  gap: 6px;
+}
+
+.card-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 320 / 554;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #e7ddc7;
+}
+
+.card-cap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 0 2px;
+}
+
+.card-no {
+  font-family: "JetBrains Mono", monospace;
+  font-size: clamp(10px, 2.7vw, 12px);
+  font-weight: 700;
+  color: var(--ink-muted);
+  line-height: 1.15;
+}
+
+.card-name {
+  font-family: "Hahmlet", serif;
+  font-size: clamp(11.5px, 3.3vw, 16px);
+  font-weight: 700;
+  color: var(--ink);
+  text-align: center;
+  line-height: 1.25;
+  word-break: keep-all;
+}
+
+.story-area {
+  width: 100%;
+  min-height: 86px;
+  padding: 12px;
+  border-radius: 11px;
+  border: 1px solid var(--gold-dim);
+  background: rgba(11, 22, 19, 0.85);
+  color: var(--cream);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+}
+
+.story-area:focus {
+  border-color: var(--gold-bright);
+}
+
+.story-area::placeholder {
+  color: rgba(244, 239, 228, 0.45);
+}
+
+.copy-area {
+  width: 100%;
+  min-height: 88px;
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 11px;
+  border: 1px solid var(--gold-dim);
+  background: rgba(11, 22, 19, 0.85);
+  color: var(--cream);
+  font: inherit;
+  font-size: 13.5px;
+  resize: vertical;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(20px);
+  background: var(--gold-bright);
+  color: #161d1a;
+  font-weight: 700;
+  font-size: 13.5px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 90;
+}
+
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* 번호판 모달 */
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 14, 12, 0.82);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 80;
+  padding: 16px;
+}
+
+.modal-bg.open { display: flex; }
+
+.modal {
+  width: 100%;
+  max-width: 640px;
+  max-height: 80vh;
+  overflow-y: auto;
+  background: var(--felt);
+  border: 1px solid var(--gold);
+  border-radius: 18px;
+  padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.tile {
+  min-height: 44px;
+  border-radius: 9px;
+  border: 1px solid var(--gold-dim);
+  background: rgba(23, 45, 39, 0.72);
+  color: var(--cream);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tile.picked {
+  background: var(--gold);
+  color: #161d1a;
+  border-color: var(--gold-bright);
+}
+
+/* 최근 기록 */
+.hist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hist-item {
+  width: 100%;
+  text-align: left;
+  padding: 11px 13px;
+  border-radius: 11px;
+  border: 1px solid var(--gold-dim);
+  background: rgba(23, 45, 39, 0.55);
+  color: var(--cream);
+  font: inherit;
+  cursor: pointer;
+}
+
+.hist-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--gold-bright);
+  margin-bottom: 3px;
+}
+
+.hist-cards {
+  font-size: 13.5px;
+  color: var(--cream);
+}
+
+.empty-note {
+  font-size: 13.5px;
+  color: var(--cream-muted);
+  text-align: center;
+  padding: 14px 0;
+}
+
+.hidden { display: none; }
+</style>
+<meta property="og:title" content="미남타로 78장 뽑기">
+<meta property="og:description" content="색 하나, 숫자 3개만 고르면 진짜 1909 웨이트 타로 카드가 펼쳐져요. 사연을 적어 복사하고 상담을 신청하세요.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#10201c">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>미남타로 78장 뽑기</h1>
+    <p class="subtitle">색 하나 · 숫자 3개(1~78)로 카드를 뽑아 미남타로 선생님께 상담을 신청해요</p>
+  </header>
+
+  <section class="panel">
+    <div class="panel-title">1. 주제와 지금 상태</div>
+    <div class="row" id="topicRow"></div>
+
+    <div class="field-group">
+      <label class="field-label" for="statusInput">상태 한 단어 (예: 재회 6개월, 짝사랑, 졸업, 고민 중)</label>
+      <input type="text" id="statusInput" placeholder="예: 재회 2주 / 짝사랑 / 이직 고민">
+    </div>
+
+    <div class="field-group">
+      <span class="field-label">색 하나 고르기</span>
+      <div class="row" id="colorRow"></div>
+      <div class="color-note hidden" id="colorNote"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">
+      <span>2. 숫자 3개 (1~78)</span>
+      <button type="button" class="chip" id="openBoardBtn" style="min-height:36px;padding:0 11px;font-size:12.5px;">번호판에서 고르기</button>
+    </div>
+
+    <div class="num-inputs">
+      <input type="number" id="n1" class="num-box" min="1" max="78" inputmode="numeric" placeholder="1~78">
+      <input type="number" id="n2" class="num-box" min="1" max="78" inputmode="numeric" placeholder="1~78">
+      <input type="number" id="n3" class="num-box" min="1" max="78" inputmode="numeric" placeholder="1~78">
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="drawBtn">카드 펼치기</button>
+      <button type="button" class="btn btn-secondary" id="shuffleBtn">랜덤 셔플</button>
+    </div>
+    <div class="err" id="errBox"></div>
+  </section>
+
+  <section class="panel hidden" id="resultPanel">
+    <div class="panel-title">
+      <span>3. 뽑힌 3장</span>
+      <button type="button" class="chip" id="flipAllBtn" style="min-height:34px;padding:0 10px;font-size:12px;">모두 뒤집기</button>
+    </div>
+
+    <div class="spread" id="spread"></div>
+
+    <div class="field-group">
+      <label class="field-label" for="storyInput">사연 적기 (선택 · 적은 내용이 아래 복사용 텍스트에 자동으로 들어가요)</label>
+      <textarea id="storyInput" class="story-area" placeholder="현재 상황이나 궁금한 내용을 편하게 적어 주세요." rows="3"></textarea>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="copyBox">복사용 순수 텍스트 (길게 눌러 전체 선택·복사 가능 · 별표 없음)</label>
+      <textarea id="copyBox" class="copy-area" readonly style="-webkit-user-select:text;user-select:text;"></textarea>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-secondary" id="copyBtn">전체 선택하기</button>
+      <button type="button" class="btn btn-primary" id="saveBtn">기록에 저장</button>
+    </div>
+  </section>
+
+  <section class="panel dm-cta-panel">
+    <p class="dm-cta-title">더 깊은 풀이가 궁금하다면?</p>
+    <a class="btn btn-dm" style="width:100%;" id="dmFooterLink" href="https://www.threads.com/@minamtaro" target="_blank" rel="noopener noreferrer">미남타로 선생님께 상담받기 바로가기</a>
+    <p class="dm-cta-note">스레드 @minamtaro 프로필로 이동해요.<br>상단 '메시지' 버튼을 눌러 DM 요청으로 상담을 신청해 주세요.</p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-title">
+      <span>최근 뽑은 기록</span>
+      <span style="font-size:12px;color:var(--cream-muted);font-family:'Pretendard',sans-serif;font-weight:400;" id="histCount">0건</span>
+    </div>
+    <div class="hist-list" id="histList"></div>
+  </section>
+</div>
+
+<div class="modal-bg" id="boardModal" role="dialog" aria-modal="true" aria-label="1~78 번호판">
+  <div class="modal">
+    <div class="panel-title" style="margin-bottom:4px;">
+      <span id="boardTitle">번호 3개를 골라주세요 (0/3)</span>
+      <button type="button" class="chip" id="closeBoardBtn" style="min-height:36px;padding:0 12px;font-size:13px;">닫기</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--cream-muted);margin:0;">중복 없이 3개를 누르면 자동으로 채워져요.</p>
+    <div class="board" id="boardGrid"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// 미남타로 78장 덱 (1=0. 바보 ~ 22=21. 세계, 23~36=완드, 37~50=컵, 51~64=소드, 65~78=펜타클)
+// 카드 그림: 1909 Rider-Waite-Smith (퍼블릭 도메인, Wikimedia Commons) → cards/01.jpg ~ cards/78.jpg (160px 초경량 WebP)
+const DECK = [
+  null,
+  { name: "0. 바보" },
+  { name: "1. 마법사" },
+  { name: "2. 여사제" },
+  { name: "3. 여황제" },
+  { name: "4. 황제" },
+  { name: "5. 교황" },
+  { name: "6. 연인" },
+  { name: "7. 전차" },
+  { name: "8. 힘" },
+  { name: "9. 은둔자" },
+  { name: "10. 운명의 수레바퀴" },
+  { name: "11. 정의" },
+  { name: "12. 매달린 사람" },
+  { name: "13. 죽음" },
+  { name: "14. 절제" },
+  { name: "15. 악마" },
+  { name: "16. 탑" },
+  { name: "17. 별" },
+  { name: "18. 달" },
+  { name: "19. 태양" },
+  { name: "20. 심판" },
+  { name: "21. 세계" },
+  { name: "완드 에이스" },
+  { name: "완드 2" },
+  { name: "완드 3" },
+  { name: "완드 4" },
+  { name: "완드 5" },
+  { name: "완드 6" },
+  { name: "완드 7" },
+  { name: "완드 8" },
+  { name: "완드 9" },
+  { name: "완드 10" },
+  { name: "완드 시종" },
+  { name: "완드 기사" },
+  { name: "완드 여왕" },
+  { name: "완드 왕" },
+  { name: "컵 에이스" },
+  { name: "컵 2" },
+  { name: "컵 3" },
+  { name: "컵 4" },
+  { name: "컵 5" },
+  { name: "컵 6" },
+  { name: "컵 7" },
+  { name: "컵 8" },
+  { name: "컵 9" },
+  { name: "컵 10" },
+  { name: "컵 시종" },
+  { name: "컵 기사" },
+  { name: "컵 여왕" },
+  { name: "컵 왕" },
+  { name: "소드 에이스" },
+  { name: "소드 2" },
+  { name: "소드 3" },
+  { name: "소드 4" },
+  { name: "소드 5" },
+  { name: "소드 6" },
+  { name: "소드 7" },
+  { name: "소드 8" },
+  { name: "소드 9" },
+  { name: "소드 10" },
+  { name: "소드 시종" },
+  { name: "소드 기사" },
+  { name: "소드 여왕" },
+  { name: "소드 왕" },
+  { name: "펜타클 에이스" },
+  { name: "펜타클 2" },
+  { name: "펜타클 3" },
+  { name: "펜타클 4" },
+  { name: "펜타클 5" },
+  { name: "펜타클 6" },
+  { name: "펜타클 7" },
+  { name: "펜타클 8" },
+  { name: "펜타클 9" },
+  { name: "펜타클 10" },
+  { name: "펜타클 시종" },
+  { name: "펜타클 기사" },
+  { name: "펜타클 여왕" },
+  { name: "펜타클 왕" }
+];
+
+const TOPICS = ["재회", "연애", "짝사랑", "이직·직장", "금전·사업", "인간관계", "기타"];
+const COLORS = [
+  { name: "빨강", hex: "#d64545" },
+  { name: "주황", hex: "#e67e22" },
+  { name: "노랑", hex: "#e6c347" },
+  { name: "초록", hex: "#4d9e67" },
+  { name: "파랑", hex: "#3d78b8" },
+  { name: "하늘", hex: "#76b7db" },
+  { name: "보라", hex: "#7e57a6" },
+  { name: "분홍", hex: "#e084a4" },
+  { name: "검정", hex: "#232629" },
+  { name: "하양", hex: "#f2efe9" },
+  { name: "갈색", hex: "#7d5a3b" }
+];
+
+const HIST_PREFIX = "minamtaro_hist_";
+const STATE_KEY_TOPIC = "minamtaro_last_topic";
+const STATE_KEY_COLOR = "minamtaro_last_color";
+
+const _memStore = Object.create(null);
+let _hasLocalStorage = false;
+try {
+  const _t = "__mt_test__";
+  window.localStorage.setItem(_t, "1");
+  window.localStorage.removeItem(_t);
+  _hasLocalStorage = true;
+} catch (e) {
+  _hasLocalStorage = false;
+}
+function storeGet(k) {
+  if (_hasLocalStorage) {
+    try { return window.localStorage.getItem(k); } catch (e) {}
+  }
+  return Object.prototype.hasOwnProperty.call(_memStore, k) ? _memStore[k] : null;
+}
+function storeSet(k, v) {
+  if (_hasLocalStorage) {
+    try { window.localStorage.setItem(k, v); return; } catch (e) {}
+  }
+  _memStore[k] = String(v);
+}
+function storeKeys() {
+  if (_hasLocalStorage) {
+    try {
+      const out = [];
+      for (let i = 0; i < window.localStorage.length; i++) out.push(window.localStorage.key(i));
+      return out;
+    } catch (e) {}
+  }
+  return Object.keys(_memStore);
+}
+
+let selectedTopic = storeGet(STATE_KEY_TOPIC) || "재회";
+let selectedColor = storeGet(STATE_KEY_COLOR) || "파랑";
+let currentDraw = null;
+let boardPick = [];
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+function renderTopics() {
+  const row = document.getElementById("topicRow");
+  row.innerHTML = "";
+  TOPICS.forEach(tp => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (tp === selectedTopic ? " active" : "");
+    b.textContent = tp;
+    b.onclick = () => {
+      selectedTopic = tp;
+      storeSet(STATE_KEY_TOPIC, tp);
+      renderTopics();
+    };
+    row.appendChild(b);
+  });
+}
+
+function renderColors() {
+  const row = document.getElementById("colorRow");
+  const note = document.getElementById("colorNote");
+  row.innerHTML = "";
+  COLORS.forEach(c => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (c.name === selectedColor ? " active" : "");
+    const sw = document.createElement("span");
+    sw.className = "swatch";
+    sw.style.background = c.hex;
+    b.appendChild(sw);
+    b.appendChild(document.createTextNode(c.name));
+    b.onclick = () => {
+      selectedColor = c.name;
+      storeSet(STATE_KEY_COLOR, c.name);
+      renderColors();
+    };
+    row.appendChild(b);
+  });
+  const cur = COLORS.find(x => x.name === selectedColor);
+  if (cur) {
+    note.innerHTML = `<span class="swatch" style="display:inline-block;vertical-align:-1px;margin-right:6px;background:${cur.hex};"></span>선택한 색: ${cur.name}`;
+    note.classList.remove("hidden");
+  }
+}
+
+function validateNumbers() {
+  const err = document.getElementById("errBox");
+  err.textContent = "";
+  const vals = [1, 2, 3].map(i => parseInt(document.getElementById("n" + i).value, 10));
+  if (vals.some(v => isNaN(v) || v < 1 || v > 78)) {
+    err.textContent = "1부터 78 사이의 숫자 3개를 모두 입력해 주세요.";
+    return null;
+  }
+  if (new Set(vals).size !== 3) {
+    err.textContent = "중복 없이 서로 다른 숫자 3개를 골라주세요.";
+    return null;
+  }
+  return vals;
+}
+
+function buildCopyText(cards, vals) {
+  const status = document.getElementById("statusInput").value.trim() || "미기재";
+  const story = document.getElementById("storyInput").value.trim();
+  const lines = [
+    `주제: ${selectedTopic}`,
+    `상태: ${status}`,
+    `색: ${selectedColor}`,
+    `숫자: ${vals.join(", ")}`,
+    `카드: ${cards.map(c => c.name).join(" / ")}`
+  ];
+  if (story) lines.push(`사연: ${story}`);
+  return lines.join("\n");
+}
+
+function updateCopyAndPrompt() {
+  if (!currentDraw) return;
+  const vals = currentDraw.nums;
+  const cards = vals.map(v => ({ num: v, ...DECK[v] }));
+  const status = document.getElementById("statusInput").value.trim() || "미기재";
+  const story = document.getElementById("storyInput").value.trim();
+  document.getElementById("copyBox").value = buildCopyText(cards, vals);
+  const box = document.getElementById("copyBox");
+  box.style.height = "auto";
+  box.style.height = Math.min(Math.max(box.scrollHeight + 2, 88), 360) + "px";
+}
+
+function renderResult(vals, autoFlip = false) {
+  const status = document.getElementById("statusInput").value.trim() || "미기재";
+  const cards = vals.map(v => ({ num: v, ...DECK[v] }));
+  const roles = ["현재·바탕", "과정·변수", "결과·방향"];
+
+  currentDraw = {
+    topic: selectedTopic,
+    status,
+    color: selectedColor,
+    nums: vals,
+    cards: cards.map(c => c.name),
+    story: document.getElementById("storyInput").value.trim()
+  };
+
+  const spread = document.getElementById("spread");
+  spread.innerHTML = "";
+  cards.forEach((c, idx) => {
+    const num = String(c.num).padStart(2, "0");
+    const slot = document.createElement("div");
+    slot.className = "slot" + (autoFlip ? " flipped" : "");
+    slot.onclick = () => slot.classList.toggle("flipped");
+
+    const inner = document.createElement("div");
+    inner.className = "slot-inner";
+
+    const back = document.createElement("div");
+    back.className = "face face-back";
+    const roleEl = document.createElement("div");
+    roleEl.className = "back-role";
+    roleEl.textContent = roles[idx];
+    const numEl = document.createElement("div");
+    numEl.className = "back-num";
+    numEl.textContent = c.num;
+    const hintEl = document.createElement("div");
+    hintEl.className = "back-hint";
+    hintEl.textContent = "눌러서 뒤집기";
+    back.append(roleEl, numEl, hintEl);
+
+    const front = document.createElement("div");
+    front.className = "face face-front";
+    const img = document.createElement("img");
+    img.className = "card-img";
+    img.src = `cards/${num}.jpg`;
+    img.alt = c.name;
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.draggable = false;
+    const cap = document.createElement("div");
+    cap.className = "card-cap";
+    const noEl = document.createElement("span");
+    noEl.className = "card-no";
+    noEl.textContent = `#${c.num}`;
+    const nameEl = document.createElement("span");
+    nameEl.className = "card-name";
+    nameEl.textContent = c.name;
+    cap.append(noEl, nameEl);
+    front.append(img, cap);
+
+    inner.append(back, front);
+    slot.appendChild(inner);
+    spread.appendChild(slot);
+  });
+
+  updateCopyAndPrompt();
+
+  document.getElementById("resultPanel").classList.remove("hidden");
+  document.getElementById("resultPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function getHistory() {
+  const items = [];
+  for (const k of storeKeys()) {
+    if (k && k.startsWith(HIST_PREFIX)) {
+      try {
+        items.push({ key: k, ...JSON.parse(storeGet(k)) });
+      } catch (e) {}
+    }
+  }
+  return items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+}
+
+function renderHistory() {
+  const list = document.getElementById("histList");
+  const count = document.getElementById("histCount");
+  const items = getHistory();
+  count.textContent = items.length + "건";
+  list.innerHTML = "";
+  if (items.length === 0) {
+    list.innerHTML = '<div class="empty-note">아직 저장된 기록이 없어요. 카드를 펼친 뒤 저장해 보세요.</div>';
+    return;
+  }
+  items.slice(0, 20).forEach(it => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "hist-item";
+    const d = new Date(it.ts || Date.now());
+    const stamp = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    b.innerHTML = `
+      <div class="hist-head">
+        <span>${it.topic} · ${it.status} · ${it.color}</span>
+        <span>${stamp}</span>
+      </div>
+      <div class="hist-cards">${(it.nums || []).join(", ")} -> ${(it.cards || []).join(" · ")}</div>
+    `;
+    b.onclick = () => {
+      selectedTopic = it.topic;
+      selectedColor = it.color;
+      document.getElementById("statusInput").value = it.status === "미기재" ? "" : it.status;
+      document.getElementById("storyInput").value = it.story || "";
+      it.nums.forEach((n, idx) => { document.getElementById("n" + (idx + 1)).value = n; });
+      renderTopics();
+      renderColors();
+      renderResult(it.nums, true);
+    };
+    list.appendChild(b);
+  });
+}
+
+function buildBoard() {
+  const grid = document.getElementById("boardGrid");
+  grid.innerHTML = "";
+  for (let i = 1; i <= 78; i++) {
+    const t = document.createElement("button");
+    t.type = "button";
+    t.className = "tile" + (boardPick.includes(i) ? " picked" : "");
+    t.textContent = i;
+    t.onclick = () => {
+      if (boardPick.includes(i)) {
+        boardPick = boardPick.filter(x => x !== i);
+      } else if (boardPick.length < 3) {
+        boardPick.push(i);
+      }
+      document.getElementById("boardTitle").textContent = `번호 3개를 골라주세요 (${boardPick.length}/3)`;
+      buildBoard();
+      if (boardPick.length === 3) {
+        boardPick.forEach((n, idx) => { document.getElementById("n" + (idx + 1)).value = n; });
+        document.getElementById("boardModal").classList.remove("open");
+        renderResult(boardPick, true);
+      }
+    };
+    grid.appendChild(t);
+  }
+}
+
+document.getElementById("drawBtn").onclick = () => {
+  const vals = validateNumbers();
+  if (vals) renderResult(vals, true);
+};
+
+document.getElementById("shuffleBtn").onclick = () => {
+  const pool = [];
+  for (let i = 1; i <= 78; i++) pool.push(i);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const vals = pool.slice(0, 3);
+  vals.forEach((n, idx) => { document.getElementById("n" + (idx + 1)).value = n; });
+  renderResult(vals, false);
+  setTimeout(() => {
+    document.querySelectorAll(".slot").forEach((s, idx) => {
+      setTimeout(() => s.classList.add("flipped"), idx * 180);
+    });
+  }, 160);
+};
+
+document.getElementById("flipAllBtn").onclick = () => {
+  const slots = [...document.querySelectorAll(".slot")];
+  const anyClosed = slots.some(s => !s.classList.contains("flipped"));
+  slots.forEach(s => s.classList.toggle("flipped", anyClosed));
+};
+
+document.getElementById("copyBtn").onclick = () => {
+  const box = document.getElementById("copyBox");
+  box.focus();
+  box.select();
+  box.setSelectionRange(0, box.value.length);
+  try {
+    document.execCommand("copy");
+    showToast("선택·복사했어요! 안 되면 길게 눌러 복사해 주세요.");
+  } catch (e) {
+    showToast("전체 선택됐어요! 길게 눌러 복사해 주세요.");
+  }
+};
+
+document.getElementById("saveBtn").onclick = () => {
+  if (!currentDraw) return;
+  const ts = Date.now();
+  const key = HIST_PREFIX + ts;
+  const story = document.getElementById("storyInput").value.trim();
+  storeSet(key, JSON.stringify({ ...currentDraw, story, ts }));
+  renderHistory();
+  showToast(_hasLocalStorage ? "기록에 저장했어요!" : "이 화면에서만 임시 저장됐어요(앱에서 저장 가능).");
+};
+
+document.getElementById("storyInput").addEventListener("input", updateCopyAndPrompt);
+document.getElementById("statusInput").addEventListener("input", updateCopyAndPrompt);
+
+document.getElementById("openBoardBtn").onclick = () => {
+  boardPick = [];
+  document.getElementById("boardTitle").textContent = "번호 3개를 골라주세요 (0/3)";
+  buildBoard();
+  document.getElementById("boardModal").classList.add("open");
+};
+
+document.getElementById("closeBoardBtn").onclick = () => {
+  document.getElementById("boardModal").classList.remove("open");
+};
+
+document.getElementById("boardModal").onclick = (e) => {
+  if (e.target.id === "boardModal") {
+    document.getElementById("boardModal").classList.remove("open");
+  }
+};
+
+renderTopics();
+renderColors();
+renderHistory();
+</script>
+</body>
+</html>
