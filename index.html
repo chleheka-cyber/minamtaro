@@ -245,11 +245,32 @@ input[type="text"]:focus, input[type="number"]:focus {
 }
 
 .dm-cta-note {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--cream-muted);
   margin: 8px 0 0;
-  line-height: 1.45;
+  line-height: 1.6;
+  word-break: keep-all;
 }
+
+#resultPanel { scroll-margin-top: 12px; }
+#resultPanel:not(.hidden) + .dm-cta-panel .dm-cta-title { display: none; }
+
+.consultation {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--gold-dim);
+}
+
+.consultation .panel-title { margin-bottom: 6px; }
+.consultation .field-label { line-height: 1.65; word-break: keep-all; }
+.consult-actions { grid-template-columns: 3fr 2fr; }
+.consult-actions .btn { padding: 0 10px; word-break: keep-all; }
+@media (max-width: 365px) {
+  .consult-actions { grid-template-columns: 1fr; }
+}
+
+#copyStatus { margin: 0; color: var(--gold-bright); }
+#copyStatus:not(:empty) { margin-top: 10px; }
 
 .color-note {
   margin-top: 10px;
@@ -414,6 +435,7 @@ input[type="text"]:focus, input[type="number"]:focus {
 }
 
 .copy-area {
+  display: block;
   width: 100%;
   min-height: 88px;
   margin-top: 10px;
@@ -423,8 +445,12 @@ input[type="text"]:focus, input[type="number"]:focus {
   background: rgba(11, 22, 19, 0.85);
   color: var(--cream);
   font: inherit;
-  font-size: 13.5px;
-  resize: vertical;
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  resize: none;
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 .toast {
@@ -449,7 +475,10 @@ input[type="text"]:focus, input[type="number"]:focus {
 /* 번호판 모달 */
 .modal-bg {
   position: fixed;
-  inset: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   background: rgba(7, 14, 12, 0.82);
   display: none;
   align-items: flex-end;
@@ -518,6 +547,8 @@ input[type="text"]:focus, input[type="number"]:focus {
 .hist-head {
   display: flex;
   justify-content: space-between;
+  gap: 8px;
+  overflow-wrap: anywhere;
   font-size: 12.5px;
   color: var(--gold-bright);
   margin-bottom: 3px;
@@ -579,16 +610,16 @@ input[type="text"]:focus, input[type="number"]:focus {
     </div>
 
     <div class="num-inputs">
-      <input type="number" id="n1" class="num-box" min="1" max="78" inputmode="numeric" placeholder="1~78">
-      <input type="number" id="n2" class="num-box" min="1" max="78" inputmode="numeric" placeholder="1~78">
-      <input type="number" id="n3" class="num-box" min="1" max="78" inputmode="numeric" placeholder="1~78">
+      <input type="number" id="n1" aria-label="첫 번째 번호" class="num-box" min="1" max="78" inputmode="numeric" placeholder="1~78">
+      <input type="number" id="n2" aria-label="두 번째 번호" class="num-box" min="1" max="78" inputmode="numeric" placeholder="1~78">
+      <input type="number" id="n3" aria-label="세 번째 번호" class="num-box" min="1" max="78" inputmode="numeric" placeholder="1~78">
     </div>
 
     <div class="actions">
       <button type="button" class="btn btn-primary" id="drawBtn">카드 펼치기</button>
       <button type="button" class="btn btn-secondary" id="shuffleBtn">랜덤 셔플</button>
     </div>
-    <div class="err" id="errBox"></div>
+    <div class="err" id="errBox" role="status"></div>
   </section>
 
   <section class="panel hidden" id="resultPanel">
@@ -600,25 +631,27 @@ input[type="text"]:focus, input[type="number"]:focus {
     <div class="spread" id="spread"></div>
 
     <div class="field-group">
-      <label class="field-label" for="storyInput">사연 적기 (선택 · 적은 내용이 아래 복사용 텍스트에 자동으로 들어가요)</label>
-      <textarea id="storyInput" class="story-area" placeholder="현재 상황이나 궁금한 내용을 편하게 적어 주세요." rows="3"></textarea>
+      <label class="field-label" for="storyInput">사연 적기 (선택)</label>
+      <textarea id="storyInput" class="story-area" placeholder="궁금한 점을 적으면 아래 상담 내용에 함께 들어가요." rows="3"></textarea>
     </div>
 
-    <div class="field-group">
-      <label class="field-label" for="copyBox">복사용 순수 텍스트 (길게 눌러 전체 선택·복사 가능 · 별표 없음)</label>
-      <textarea id="copyBox" class="copy-area" readonly style="-webkit-user-select:text;user-select:text;"></textarea>
+    <div class="consultation">
+      <label class="panel-title" for="copyBox">4. 상담 신청</label>
+      <p class="field-label" id="copyGuide">아래 상담 내용을 복사한 후 미남타로 스레드 메시지로 보내주세요. 직접 카드를 해석해 드립니다.</p>
+      <textarea id="copyBox" class="copy-area" aria-describedby="copyGuide" rows="5" readonly></textarea>
     </div>
 
-    <div class="actions">
-      <button type="button" class="btn btn-secondary" id="copyBtn">전체 선택하기</button>
-      <button type="button" class="btn btn-primary" id="saveBtn">기록에 저장</button>
+    <div class="actions consult-actions">
+      <button type="button" class="btn btn-primary" id="copyBtn">상담 내용 복사하기</button>
+      <button type="button" class="btn btn-secondary" id="saveBtn">기록에 저장</button>
     </div>
+    <p id="copyStatus" class="dm-cta-note" role="status"></p>
   </section>
 
   <section class="panel dm-cta-panel">
     <p class="dm-cta-title">더 깊은 풀이가 궁금하다면?</p>
-    <a class="btn btn-dm" style="width:100%;" id="dmFooterLink" href="https://www.threads.com/@minamtaro" target="_blank" rel="noopener noreferrer">미남타로 선생님께 상담받기 바로가기</a>
-    <p class="dm-cta-note">스레드 @minamtaro 프로필로 이동해요.<br>상단 '메시지' 버튼을 눌러 DM 요청으로 상담을 신청해 주세요.</p>
+    <a class="btn btn-dm" style="width:100%;" id="dmFooterLink" href="https://www.threads.com/@minamtaro" target="_blank" rel="noopener noreferrer">미남타로 스레드 열기</a>
+    <p class="dm-cta-note">@minamtaro 프로필에서 ‘메시지’를 누른 뒤<br>복사한 내용을 붙여넣고 보내주세요.</p>
   </section>
 
   <section class="panel">
@@ -641,7 +674,7 @@ input[type="text"]:focus, input[type="number"]:focus {
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 // 미남타로 78장 덱 (1=0. 바보 ~ 22=21. 세계, 23~36=완드, 37~50=컵, 51~64=소드, 65~78=펜타클)
@@ -782,8 +815,12 @@ function storeKeys() {
 
 let selectedTopic = storeGet(STATE_KEY_TOPIC) || "재회";
 let selectedColor = storeGet(STATE_KEY_COLOR) || "파랑";
-let currentDraw = null;
 let boardPick = [];
+let hasDrawn = false;
+const numberInputs = Array.from(document.querySelectorAll(".num-box"));
+const resultPanel = document.getElementById("resultPanel");
+const copyBox = document.getElementById("copyBox");
+const copyStatus = document.getElementById("copyStatus");
 
 function showToast(msg) {
   const t = document.getElementById("toast");
@@ -804,6 +841,7 @@ function renderTopics() {
       selectedTopic = tp;
       storeSet(STATE_KEY_TOPIC, tp);
       renderTopics();
+      updateConsultation();
     };
     row.appendChild(b);
   });
@@ -826,6 +864,7 @@ function renderColors() {
       selectedColor = c.name;
       storeSet(STATE_KEY_COLOR, c.name);
       renderColors();
+      updateConsultation();
     };
     row.appendChild(b);
   });
@@ -839,9 +878,9 @@ function renderColors() {
 function validateNumbers() {
   const err = document.getElementById("errBox");
   err.textContent = "";
-  const vals = [1, 2, 3].map(i => parseInt(document.getElementById("n" + i).value, 10));
-  if (vals.some(v => isNaN(v) || v < 1 || v > 78)) {
-    err.textContent = "1부터 78 사이의 숫자 3개를 모두 입력해 주세요.";
+  const vals = numberInputs.map(input => input.valueAsNumber);
+  if (vals.some(v => !Number.isInteger(v) || v < 1 || v > 78)) {
+    err.textContent = "1부터 78 사이의 정수 3개를 입력해 주세요.";
     return null;
   }
   if (new Set(vals).size !== 3) {
@@ -851,45 +890,50 @@ function validateNumbers() {
   return vals;
 }
 
-function buildCopyText(cards, vals) {
-  const status = document.getElementById("statusInput").value.trim() || "미기재";
-  const story = document.getElementById("storyInput").value.trim();
-  const lines = [
-    `주제: ${selectedTopic}`,
-    `상태: ${status}`,
-    `색: ${selectedColor}`,
-    `숫자: ${vals.join(", ")}`,
-    `카드: ${cards.map(c => c.name).join(" / ")}`
-  ];
-  if (story) lines.push(`사연: ${story}`);
-  return lines.join("\n");
+function fitCopyBox() {
+  if (!copyBox.clientWidth) return;
+  copyBox.style.height = "auto";
+  const border = copyBox.offsetHeight - copyBox.clientHeight;
+  copyBox.style.height = (copyBox.scrollHeight + border) + "px";
 }
 
-function updateCopyAndPrompt() {
-  if (!currentDraw) return;
-  const vals = currentDraw.nums;
-  const cards = vals.map(v => ({ num: v, ...DECK[v] }));
-  const status = document.getElementById("statusInput").value.trim() || "미기재";
-  const story = document.getElementById("storyInput").value.trim();
-  document.getElementById("copyBox").value = buildCopyText(cards, vals);
-  const box = document.getElementById("copyBox");
-  box.style.height = "auto";
-  box.style.height = Math.min(Math.max(box.scrollHeight + 2, 88), 360) + "px";
-}
-
-function renderResult(vals, autoFlip = false) {
-  const status = document.getElementById("statusInput").value.trim() || "미기재";
-  const cards = vals.map(v => ({ num: v, ...DECK[v] }));
-  const roles = ["현재·바탕", "과정·변수", "결과·방향"];
-
-  currentDraw = {
+// 화면, 클립보드, 저장 기록에 같은 시점의 선택값을 사용한다.
+function updateConsultation() {
+  if (resultPanel.classList.contains("hidden")) return null;
+  const nums = validateNumbers();
+  if (!nums) return null;
+  const data = {
     topic: selectedTopic,
-    status,
+    status: document.getElementById("statusInput").value.trim() || "미기재",
     color: selectedColor,
-    nums: vals,
-    cards: cards.map(c => c.name),
+    nums,
+    cards: nums.map(n => DECK[n].name),
     story: document.getElementById("storyInput").value.trim()
   };
+  const lines = [
+    `주제: ${data.topic}`,
+    `상태: ${data.status}`,
+    `색: ${data.color}`,
+    `숫자: ${nums.join(", ")}`,
+    `카드: ${data.cards.join(" / ")}`
+  ];
+  if (data.story) lines.push(`사연: ${data.story}`);
+  const text = lines.join("\n");
+  if (copyBox.value !== text) {
+    copyBox.value = text;
+    if (copyStatus.textContent) copyStatus.textContent = "내용이 바뀌었어요. 다시 복사해 주세요.";
+  }
+  fitCopyBox();
+  return data;
+}
+
+function renderResult(vals, autoFlip = false, scrollToResult = true) {
+  hasDrawn = true;
+  vals.forEach((n, i) => {
+    if (numberInputs[i].valueAsNumber !== n) numberInputs[i].value = n;
+  });
+  const cards = vals.map(v => ({ num: v, ...DECK[v] }));
+  const roles = ["현재·바탕", "과정·변수", "결과·방향"];
 
   const spread = document.getElementById("spread");
   spread.innerHTML = "";
@@ -940,10 +984,9 @@ function renderResult(vals, autoFlip = false) {
     spread.appendChild(slot);
   });
 
-  updateCopyAndPrompt();
-
-  document.getElementById("resultPanel").classList.remove("hidden");
-  document.getElementById("resultPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  resultPanel.classList.remove("hidden");
+  updateConsultation();
+  if (scrollToResult) resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function getHistory() {
@@ -951,7 +994,10 @@ function getHistory() {
   for (const k of storeKeys()) {
     if (k && k.startsWith(HIST_PREFIX)) {
       try {
-        items.push({ key: k, ...JSON.parse(storeGet(k)) });
+        const item = JSON.parse(storeGet(k));
+        if (!Array.isArray(item.nums) || item.nums.length !== 3 || new Set(item.nums).size !== 3) continue;
+        if (item.nums.some(n => !Number.isInteger(n) || !DECK[n])) continue;
+        items.push({ key: k, ...item, cards: item.nums.map(n => DECK[n].name) });
       } catch (e) {}
     }
   }
@@ -974,19 +1020,22 @@ function renderHistory() {
     b.className = "hist-item";
     const d = new Date(it.ts || Date.now());
     const stamp = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-    b.innerHTML = `
-      <div class="hist-head">
-        <span>${it.topic} · ${it.status} · ${it.color}</span>
-        <span>${stamp}</span>
-      </div>
-      <div class="hist-cards">${(it.nums || []).join(", ")} -> ${(it.cards || []).join(" · ")}</div>
-    `;
+    const head = document.createElement("div");
+    head.className = "hist-head";
+    const info = document.createElement("span");
+    info.textContent = `${it.topic} · ${it.status} · ${it.color}`;
+    const time = document.createElement("span");
+    time.textContent = stamp;
+    head.append(info, time);
+    const summary = document.createElement("div");
+    summary.className = "hist-cards";
+    summary.textContent = `${it.nums.join(", ")} → ${it.cards.join(" · ")}`;
+    b.append(head, summary);
     b.onclick = () => {
       selectedTopic = it.topic;
       selectedColor = it.color;
       document.getElementById("statusInput").value = it.status === "미기재" ? "" : it.status;
       document.getElementById("storyInput").value = it.story || "";
-      it.nums.forEach((n, idx) => { document.getElementById("n" + (idx + 1)).value = n; });
       renderTopics();
       renderColors();
       renderResult(it.nums, true);
@@ -1012,7 +1061,6 @@ function buildBoard() {
       document.getElementById("boardTitle").textContent = `번호 3개를 골라주세요 (${boardPick.length}/3)`;
       buildBoard();
       if (boardPick.length === 3) {
-        boardPick.forEach((n, idx) => { document.getElementById("n" + (idx + 1)).value = n; });
         document.getElementById("boardModal").classList.remove("open");
         renderResult(boardPick, true);
       }
@@ -1034,7 +1082,6 @@ document.getElementById("shuffleBtn").onclick = () => {
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
   const vals = pool.slice(0, 3);
-  vals.forEach((n, idx) => { document.getElementById("n" + (idx + 1)).value = n; });
   renderResult(vals, false);
   setTimeout(() => {
     document.querySelectorAll(".slot").forEach((s, idx) => {
@@ -1049,31 +1096,61 @@ document.getElementById("flipAllBtn").onclick = () => {
   slots.forEach(s => s.classList.toggle("flipped", anyClosed));
 };
 
-document.getElementById("copyBtn").onclick = () => {
-  const box = document.getElementById("copyBox");
-  box.focus();
-  box.select();
-  box.setSelectionRange(0, box.value.length);
+document.getElementById("copyBtn").onclick = async () => {
+  if (!updateConsultation()) return;
+  const text = copyBox.value;
+  let copied = false;
   try {
-    document.execCommand("copy");
-    showToast("선택·복사했어요! 안 되면 길게 눌러 복사해 주세요.");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    }
   } catch (e) {
-    showToast("전체 선택됐어요! 길게 눌러 복사해 주세요.");
+    // 클립보드 권한이 제한된 브라우저에서는 아래의 선택 복사를 사용한다.
   }
+  if (copyBox.value !== text) return;
+  if (!copied) {
+    copyBox.focus({ preventScroll: true });
+    copyBox.select();
+    copyBox.setSelectionRange(0, text.length);
+    try { copied = document.execCommand("copy"); } catch (e) { copied = false; }
+  }
+  copyStatus.textContent = copied
+    ? "복사했어요. 스레드 메시지에 붙여넣어 보내주세요."
+    : "자동 복사가 되지 않았어요. 위 상담 내용을 길게 눌러 복사해 주세요.";
 };
 
 document.getElementById("saveBtn").onclick = () => {
-  if (!currentDraw) return;
+  const data = updateConsultation();
+  if (!data) return;
   const ts = Date.now();
   const key = HIST_PREFIX + ts;
-  const story = document.getElementById("storyInput").value.trim();
-  storeSet(key, JSON.stringify({ ...currentDraw, story, ts }));
+  storeSet(key, JSON.stringify({ ...data, ts }));
   renderHistory();
   showToast(_hasLocalStorage ? "기록에 저장했어요!" : "이 화면에서만 임시 저장됐어요(앱에서 저장 가능).");
 };
 
-document.getElementById("storyInput").addEventListener("input", updateCopyAndPrompt);
-document.getElementById("statusInput").addEventListener("input", updateCopyAndPrompt);
+document.getElementById("storyInput").addEventListener("input", updateConsultation);
+document.getElementById("statusInput").addEventListener("input", updateConsultation);
+window.addEventListener("resize", fitCopyBox);
+if (document.fonts) document.fonts.ready.then(fitCopyBox);
+
+// 첫 추첨 후에는 번호를 직접 고쳐도 화면을 이동하지 않고 결과를 맞춘다.
+numberInputs.forEach(input => input.addEventListener("input", () => {
+  if (!hasDrawn) {
+    document.getElementById("errBox").textContent = "";
+    return;
+  }
+  const vals = validateNumbers();
+  if (vals) {
+    renderResult(vals, true, false);
+  } else {
+    resultPanel.classList.add("hidden");
+    copyBox.value = "";
+    copyStatus.textContent = "";
+    document.getElementById("spread").textContent = "";
+  }
+}));
 
 document.getElementById("openBoardBtn").onclick = () => {
   boardPick = [];
