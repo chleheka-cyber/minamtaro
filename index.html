@@ -174,12 +174,45 @@ h1 {
   font-weight: 600;
 }
 
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.color-grid .chip {
+  justify-content: center;
+  padding: 0 4px;
+  gap: 0;
+  min-width: 0;
+  white-space: nowrap;
+}
+
 .swatch {
-  width: 12px;
-  height: 12px;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  vertical-align: -3px;
   border-radius: 50%;
-  border: 1px solid rgba(255,255,255,0.45);
+  border: 1px solid rgba(255,255,255,0.5);
+  box-shadow: 0 0 0 1px rgba(5, 15, 13, 0.46);
   flex-shrink: 0;
+}
+
+@media (min-width: 700px) {
+  .color-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+
+@media (max-width: 359px) {
+  .color-grid { gap: 6px; }
+  .color-grid .chip { padding: 0 2px; font-size: 13px; }
+  .color-grid .swatch { width: 14px; height: 14px; margin-right: 4px; }
+}
+
+@media (max-width: 309px) {
+  .color-grid .chip { flex-direction: column; border-radius: 14px; }
+  .color-grid .swatch { margin: 0 0 2px; }
 }
 
 .field-group {
@@ -642,8 +675,8 @@ input[type="text"]:focus, input[type="number"]:focus {
     </div>
 
     <div class="field-group">
-      <span class="field-label">색 하나 고르기</span>
-      <div class="row" id="colorRow"></div>
+      <span class="field-label" id="colorLabel">색 하나 고르기</span>
+      <div class="color-grid" id="colorRow" role="group" aria-labelledby="colorLabel"></div>
       <div class="color-note hidden" id="colorNote"></div>
     </div>
   </section>
@@ -810,17 +843,22 @@ const DECK = [
 
 const TOPICS = ["재회", "연애", "짝사랑", "이직·직장", "금전·사업", "인간관계", "기타"];
 const COLORS = [
-  { name: "빨강", hex: "#d64545" },
-  { name: "주황", hex: "#e67e22" },
-  { name: "노랑", hex: "#e6c347" },
-  { name: "초록", hex: "#4d9e67" },
-  { name: "파랑", hex: "#3d78b8" },
-  { name: "하늘", hex: "#76b7db" },
-  { name: "보라", hex: "#7e57a6" },
-  { name: "분홍", hex: "#e084a4" },
-  { name: "검정", hex: "#232629" },
-  { name: "하양", hex: "#f2efe9" },
-  { name: "갈색", hex: "#7d5a3b" }
+  { name: "빨강", background: "#d64545" },
+  { name: "주황", background: "#e67e22" },
+  { name: "노랑", background: "#e6c347" },
+  { name: "연두", background: "#a7d957" },
+  { name: "초록", background: "#4d9e67" },
+  { name: "하늘", background: "#76b7db" },
+  { name: "파랑", background: "#3d78b8" },
+  { name: "남색", background: "#273577" },
+  { name: "보라", background: "#7e57a6" },
+  { name: "분홍", background: "#e084a4" },
+  { name: "갈색", background: "#7d5a3b" },
+  { name: "금색", background: "linear-gradient(135deg, #915918, #e5b655 30%, #fff3bf 46%, #cc8d28 68%, #f1cd7a)" },
+  { name: "검정", background: "#232629" },
+  { name: "회색", background: "#85898e" },
+  { name: "은색", background: "linear-gradient(135deg, #717f91, #c0cbd7 30%, #ffffff 46%, #96a4b7 68%, #e1e9f1)" },
+  { name: "하양", background: "#f2efe9" }
 ];
 
 const HIST_PREFIX = "minamtaro_hist_";
@@ -894,32 +932,43 @@ function renderTopics() {
   });
 }
 
+function makeSwatch(color) {
+  const swatch = document.createElement("span");
+  swatch.className = "swatch";
+  swatch.style.background = color.background;
+  swatch.setAttribute("aria-hidden", "true");
+  return swatch;
+}
+
 function renderColors() {
   const row = document.getElementById("colorRow");
   const note = document.getElementById("colorNote");
-  row.innerHTML = "";
-  COLORS.forEach(c => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "chip" + (c.name === selectedColor ? " active" : "");
-    const sw = document.createElement("span");
-    sw.className = "swatch";
-    sw.style.background = c.hex;
-    b.appendChild(sw);
-    b.appendChild(document.createTextNode(c.name));
-    b.onclick = () => {
-      selectedColor = c.name;
-      storeSet(STATE_KEY_COLOR, c.name);
-      renderColors();
-      updateConsultation();
-    };
-    row.appendChild(b);
-  });
-  const cur = COLORS.find(x => x.name === selectedColor);
-  if (cur) {
-    note.innerHTML = `<span class="swatch" style="display:inline-block;vertical-align:-1px;margin-right:6px;background:${cur.hex};"></span>선택한 색: ${cur.name}`;
-    note.classList.remove("hidden");
+  if (!row.children.length) {
+    COLORS.forEach(color => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "chip";
+      button.value = color.name;
+      button.append(makeSwatch(color), color.name);
+      button.onclick = () => {
+        selectedColor = color.name;
+        storeSet(STATE_KEY_COLOR, selectedColor);
+        renderColors();
+        updateConsultation();
+      };
+      row.appendChild(button);
+    });
   }
+  const current = COLORS.find(c => c.name === selectedColor) || COLORS.find(c => c.name === "파랑");
+  selectedColor = current.name;
+  Array.from(row.children).forEach(button => {
+    const active = button.value === selectedColor;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  note.textContent = "";
+  note.append(makeSwatch(current), "선택한 색: " + selectedColor);
+  note.classList.remove("hidden");
 }
 
 function validateNumbers() {
