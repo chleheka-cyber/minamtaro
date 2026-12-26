@@ -80,6 +80,20 @@ h1 {
   margin: 0;
 }
 
+.draw-guide {
+  margin: 0 0 16px;
+  padding: 9px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(212, 175, 106, 0.32);
+  background: rgba(212, 175, 106, 0.1);
+  font-size: clamp(12.5px, 3.5vw, 14px);
+  font-weight: 600;
+  color: var(--gold-bright);
+  line-height: 1.4;
+  text-align: center;
+  word-break: keep-all;
+}
+
 .panel {
   background: rgba(11, 22, 19, 0.56);
   border: 1px solid var(--gold-dim);
@@ -602,6 +616,8 @@ input[type="text"]:focus, input[type="number"]:focus {
       <div class="color-note hidden" id="colorNote"></div>
     </div>
   </section>
+
+  <p class="draw-guide">✋ 마음을 가다듬고, 꼭 왼손으로 뽑아 주세요.</p>
 
   <section class="panel">
     <div class="panel-title">
