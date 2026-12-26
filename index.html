@@ -62,7 +62,7 @@ header {
   text-align: center;
   padding: 0 0 4px;
   border-bottom: 1px solid var(--gold-dim);
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .deck-mark {
@@ -113,7 +113,7 @@ h1 {
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--gold-bright);
-  margin: 0 0 6px;
+  margin: 0 0 4px;
 }
 
 .subtitle {
@@ -130,13 +130,13 @@ h1 {
   justify-content: center;
   gap: 12px;
   margin: 0 0 8px;
-  padding-left: 0.14em;
+  padding-left: 0.02em;
   font-size: clamp(13.5px, 3.7vw, 16px);
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.02em;
   color: var(--gold);
-  line-height: 1.4;
-  white-space: nowrap;
+  line-height: 1.5;
+  word-break: keep-all;
   text-shadow: 0 0 14px rgba(212, 175, 106, 0.3);
 }
 
@@ -187,10 +187,75 @@ h1 {
   gap: 8px;
 }
 
-.row {
+[hidden] { display: none !important; }
+button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 3px;
+}
+#choices, .draw-panel { margin-bottom: 12px; }
+#choices { padding: 3px 16px; }
+.picker + .picker { border-top: 1px solid var(--gold-dim); }
+.picker-toggle, #drawTitle {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  font: 600 15.5px/1.45 "Hahmlet", serif;
+  color: var(--gold-bright);
+}
+.picker-toggle {
+  background: transparent;
+  padding: 0;
+  min-height: 52px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  border: 0;
+  word-break: keep-all;
+}
+.step-no {
+  border: 1px solid var(--gold-dim);
+  color: var(--gold);
+  border-radius: 50%;
+  text-align: center;
+  font: 600 13px/23px Georgia, serif;
+  width: 25px;
+  flex-shrink: 0;
+  margin-right: 9px;
+}
+.picker-toggle[aria-expanded="true"] .step-no, .picked-step .step-no {
+  color: #15261f;
+  background: var(--gold-bright);
+}
+.picker-toggle::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid var(--gold);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  margin: -4px 4px 0 12px;
+  flex-shrink: 0;
+}
+.picker-toggle[aria-expanded="true"]::after { transform: rotate(225deg); margin-top: 4px; }
+.choice-note {
+  margin-left: auto;
+  padding-left: 4px;
+  font: 400 13px/1.5 "Pretendard", sans-serif;
+  color: var(--cream-muted);
+  flex-shrink: 0;
+}
+.picked-step .choice-note { font-weight: 600; color: var(--cream); }
+.pick-hint { font-size: 13px; margin: 0 0 10px; color: var(--cream-muted); word-break: keep-all; }
+#topicRow, #colorOptions { padding-bottom: 14px; }
+#topicRow {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 7px;
+}
+#topicRow .chip { grid-column: span 3; justify-content: center; padding: 0 2px; word-break: keep-all; }
+#topicRow .chip:nth-child(n+5) { grid-column: span 4; }
+@media (min-width: 700px) {
+  #topicRow { grid-template-columns: repeat(7,minmax(0,1fr)); }
+  #topicRow .chip:nth-child(n) { grid-column: auto; }
 }
 
 .chip {
@@ -278,7 +343,7 @@ input[type="text"], input[type="number"] {
   background: rgba(11, 22, 19, 0.85);
   color: var(--cream);
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
   outline: none;
 }
 
@@ -286,20 +351,96 @@ input[type="text"]:focus, input[type="number"]:focus {
   border-color: var(--gold-bright);
 }
 
+.draw-panel { padding: 12px 16px 16px; }
+.draw-panel .panel-title { margin-bottom: 4px; flex-wrap: wrap; }
+.draw-panel .draw-guide {
+  padding: 0;
+  text-align: center;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--cream-muted);
+  margin-bottom: 12px;
+}
+#openBoardBtn, #flipAllBtn { min-height: 40px; padding: 0 13px; font-size: 13px; }
 .num-inputs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: clamp(8px, 3vw, 18px);
+  margin: auto;
+  max-width: 446px;
 }
-
-.num-box {
+.num-card {
+  position: relative;
+  isolation: isolate;
+  border-radius: 10px;
+  border: 1px solid rgba(212,175,106,.64);
+  background: radial-gradient(ellipse at 50% 24%, #284b3e, transparent 80%), #112c25;
+  min-height: clamp(98px,28vw,116px);
+  padding: 8px 0;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  cursor: text;
+  color: var(--gold-bright);
+  font: 500 13px/1.35 "Hahmlet",serif;
+}
+.num-card::before {
+  content: "";
+  position: absolute;
+  top: 4px; bottom: 4px; left: 4px; right: 4px;
+  border-radius: 7px;
+  border: 1px solid rgba(212,175,106,.28);
+  pointer-events: none;
+}
+.num-card::after {
+  content: "";
+  margin-top: 1px;
+  height: 6px;
+  width: 6px;
+  border: 1px solid var(--gold);
+  transform: rotate(45deg);
+}
+.num-card:focus-within { border-color: var(--gold-bright); box-shadow: 0 0 0 2px var(--gold-dim); }
+.num-card input.num-box {
+  font: 600 25px/1.2 Georgia,serif;
+  background: transparent;
+  border: none;
+  appearance: textfield;
+  -moz-appearance: textfield;
+  color: var(--cream);
   text-align: center;
-  font-family: "JetBrains Mono", monospace !important;
-  font-size: 20px !important;
-  font-weight: 700;
-  color: var(--gold-bright) !important;
+  padding: 0;
 }
-
+.num-box::-webkit-inner-spin-button,.num-box::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.num-box::placeholder { font: 500 17px Georgia,serif; color: #d5d2be; opacity: .88; }
+@media (max-width: 359px) {
+  #choices, .draw-panel { padding-left: 11px; padding-right: 11px; }
+  #topicRow .chip, .draw-panel .draw-guide, .choice-note { font-size: 12px; }
+  .picker-toggle, #drawTitle { font-size: 14px; }
+  #openBoardBtn, #flipAllBtn { padding: 0 8px; font-size: 12px; }
+  .step-no { width: 21px; line-height: 19px; margin-right: 6px; }
+  .picker-toggle { min-height: 47px; }
+  .picker-toggle:after { margin-left: 7px; }
+  .draw-panel .actions button { padding: 0 4px; font-size: 14px; }
+}
+@media (max-height: 770px) {
+  body { padding-top: max(10px, env(safe-area-inset-top)); }
+  .deck-mark { height: 30px; margin-bottom: 1px; }
+  h1 { font-size: 23px; }
+  .tagline { margin-bottom: 4px; }
+  .picker-toggle { min-height: 46px; }
+  .draw-panel .num-card { min-height: 92px; }
+  .draw-panel .actions { margin-top: 10px; }
+}
+@media (max-height: 710px) {
+  header { margin-bottom: 8px; padding-bottom: 0; }
+  #choices { margin-bottom: 10px; }
+  .draw-panel { padding-top: 8px; }
+  .draw-panel .num-card { min-height: 86px; }
+}
 .actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -350,12 +491,29 @@ input[type="text"]:focus, input[type="number"]:focus {
   box-shadow: 0 4px 16px rgba(212, 175, 106, 0.28);
 }
 
-.dm-cta-panel {
+#dmFooterLink {
+  width: 100%;
   text-align: center;
-  border-color: rgba(212, 175, 106, 0.52);
-  background: linear-gradient(180deg, rgba(23, 45, 39, 0.88) 0%, rgba(11, 22, 19, 0.92) 100%);
+  padding: 9px 6px;
+  margin-top: 14px;
+  word-break: keep-all;
 }
-
+.dm-steps { text-align: center; }
+.dm-steps strong { color: var(--gold-bright); white-space: nowrap; }
+.dm-steps a, .result-choices a { color: var(--gold-bright); text-underline-offset: 3px; }
+.dm-steps span { display: inline-block; }
+.dm-steps small { display: block; margin-top: 6px; font-size: 12px; }
+.result-choices {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 13.5px;
+}
+.result-choices a { padding: 6px 0; }
+.sample-pick { font-size: 13px; color: var(--gold-bright); margin: 0 0 8px; }
+.sample-pick .swatch { background: #76b7db; }
+.reader-signature { text-align: center; font: 500 14px "Hahmlet", serif; color: var(--gold); margin: 18px 0 0; }
 .dm-cta-note {
   font-size: 13px;
   color: var(--cream-muted);
@@ -366,7 +524,6 @@ input[type="text"]:focus, input[type="number"]:focus {
 
 #resultPanel, #choices, #reader { scroll-margin-top: 12px; }
 .panel[tabindex="-1"]:focus { outline: none; border-color: var(--gold); }
-#resultPanel.hidden + .dm-cta-panel,
 #resultPanel.hidden ~ #reader .after-draw,
 #resultPanel:not(.hidden) ~ #reader .before-draw { display: none; }
 
@@ -475,7 +632,7 @@ input[type="text"]:focus, input[type="number"]:focus {
 .sample-reply p { margin: 0; }
 .sample-reply p + p { margin-top: 10px; }
 .reader-links { margin-top: 16px; text-align: center; }
-.reader-links a { display: flex; }
+.reader-links > a { display: flex; }
 .reader-links p { font-size: 13px; color: var(--cream-muted); margin: 10px 0 0; }
 .reader-return {
   color: var(--gold-bright);
@@ -509,42 +666,35 @@ input[type="text"]:focus, input[type="number"]:focus {
   color: var(--gold-bright);
   text-underline-offset: 3px;
 }
-.consult-actions { grid-template-columns: 3fr 2fr; }
+.consult-actions { grid-template-columns: 3fr 2fr; margin-top: 10px; }
 .consult-actions .btn { padding: 0 10px; word-break: keep-all; }
-@media (max-width: 365px) {
+@media (max-width: 319px) {
   .consult-actions { grid-template-columns: 1fr; }
 }
 
 #copyStatus { margin: 0; color: var(--gold-bright); }
 #copyStatus:not(:empty) { margin-top: 10px; }
 
-.color-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
+.err { color: #ffb6ae; font-size: 13.5px; font-weight: 500; margin: 10px 0 0; word-break: keep-all; }
+#choiceError { margin: 0 0 12px; }
+.err:empty { display: none; }
+.slot-caption {
+  display: block;
+  color: var(--gold-bright);
+  font-size: 13px;
+  text-align: center;
   margin-bottom: 7px;
 }
-.color-heading .field-label { margin: 0; }
-.color-note {
-  font-size: 12.5px;
-  color: var(--gold-bright);
+@media (max-width: 359px) {
+  .slot-caption { font-size: 11px; }
+  .consult-actions .btn, #dmFooterLink { font-size: 13.5px; padding-inline: 4px; }
 }
-.color-note .swatch { width: 12px; height: 12px; vertical-align: -1px; }
-
-.err {
-  margin-top: 10px;
-  font-size: 13px;
-  color: #ff9c9c;
-  min-height: 18px;
-}
-
 /* 카드 3장 스프레드 (RWS 이미지 카드) */
 .spread {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
-  margin: 6px 0 14px;
+  margin: 6px 0 8px;
 }
 
 @media (max-width: 460px) {
@@ -552,6 +702,11 @@ input[type="text"]:focus, input[type="number"]:focus {
 }
 
 .slot {
+  font: inherit;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  align-self: start;
   position: relative;
   border-radius: 14px;
   cursor: pointer;
@@ -596,12 +751,6 @@ input[type="text"]:focus, input[type="number"]:focus {
   gap: 6px;
   padding: 12px 6px;
   min-height: 170px;
-}
-
-.back-role {
-  font-size: clamp(10px, 2.9vw, 12.5px);
-  color: var(--gold-bright);
-  line-height: 1.2;
 }
 
 .back-num {
@@ -662,15 +811,16 @@ input[type="text"]:focus, input[type="number"]:focus {
 }
 
 .story-area {
+  display: block;
   width: 100%;
-  min-height: 86px;
+  min-height: 72px;
   padding: 12px;
   border-radius: 11px;
   border: 1px solid var(--gold-dim);
   background: rgba(11, 22, 19, 0.85);
   color: var(--cream);
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.5;
   resize: vertical;
   outline: none;
@@ -709,6 +859,9 @@ input[type="text"]:focus, input[type="number"]:focus {
   bottom: calc(22px + env(safe-area-inset-bottom));
   transform: translateX(-50%) translateY(20px);
   background: var(--gold-bright);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  text-align: center;
   color: #161d1a;
   font-weight: 700;
   font-size: 13.5px;
@@ -782,6 +935,38 @@ input[type="text"]:focus, input[type="number"]:focus {
   gap: 8px;
 }
 
+.text-btn {
+  display: block;
+  margin: 8px auto 0;
+  padding: 0 10px;
+  min-height: 44px;
+  border: none;
+  color: var(--gold-bright);
+  background: transparent;
+  font: 500 14px "Pretendard", sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.remove { color: #ffbfb3; margin: 0; padding: 0 6px; font-size: 13px; }
+.hist-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px; }
+#history .panel-title { margin-bottom: 6px; flex-wrap: wrap; }
+#histInfo { word-break: keep-all; margin: 0 0 10px; }
+#histInfo:empty { display: none; }
+#histCount { font: 400 13px sans-serif; margin-left: 5px; color: var(--cream-muted); }
+#confirmDialog {
+  width: min(370px,calc(100% - 32px));
+  color: var(--cream);
+  background: var(--felt);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius);
+  padding: 22px;
+  word-break: keep-all;
+  font: 400 15px/1.65 "Pretendard",sans-serif;
+}
+#confirmDialog::backdrop { background: rgba(5,13,11,.82); }
+#confirmTitle { font-size: 18px; }
+#confirmMessage { margin: 0 0 16px; }
 .hist-item {
   width: 100%;
   text-align: left;
@@ -816,10 +1001,15 @@ input[type="text"]:focus, input[type="number"]:focus {
   padding: 14px 0;
 }
 
+body.choosing { overflow: hidden; }
+#confirmDialog:not([open]) { display: none; }
 .hidden { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .slot-inner, .toast, .chip, .btn { transition: none; }
+}
 </style>
 <meta property="og:title" content="미남타로 78장 뽑기">
-<meta property="og:description" content="색 하나, 숫자 3개만 고르면 진짜 1909 웨이트 타로 카드가 펼쳐져요. 사연을 적어 복사하고 상담을 신청하세요.">
+<meta property="og:description" content="당신이 고른 색에서 마음을 읽고, 세 장의 카드에서 길을 찾습니다. 주제와 색을 고르고 78장 중 세 장을 뽑아 보세요.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chleheka-cyber.github.io/minamtaro/">
 <meta property="og:image" content="https://chleheka-cyber.github.io/minamtaro/og.png">
@@ -857,43 +1047,52 @@ input[type="text"]:focus, input[type="number"]:focus {
       </g>
     </svg>
     <h1>미남타로 78장 뽑기</h1>
-    <p class="tagline">인생의 꽃길을 안내드립니다</p>
+    <p class="tagline">당신이 고른 색에서 마음을 읽고<br>세 장의 카드에서 길을 찾습니다</p>
     <p class="subtitle">색 하나 · 숫자 3개(1~78)로 카드를 뽑아<br>미남타로 선생님께 상담을 신청해요</p>
     <a class="guide-link" href="#reader">첫 질문 무료<span>선생님 소개와 상담 안내</span></a>
   </header>
 
-  <section class="panel" id="choices" tabindex="-1">
-    <div class="panel-title">1. 주제와 지금 상태</div>
-    <div class="row" id="topicRow"></div>
-
-    <div class="field-group">
-      <label class="field-label" for="statusInput">지금 상황 한마디 (선택)</label>
-      <input type="text" id="statusInput" placeholder="헤어진 지 두 달 / 이직 고민 중">
+  <section class="panel" id="choices" tabindex="-1" aria-label="주제와 색 선택">
+    <div class="picker">
+      <button type="button" id="topicToggle" class="picker-toggle" aria-expanded="true" aria-controls="topicRow">
+        <span class="step-no">1</span><span id="topicLabel">어떤 고민인가요?</span>
+        <span id="topicNote" class="choice-note">주제 선택</span>
+      </button>
+      <div class="row" id="topicRow" role="group" aria-labelledby="topicLabel"></div>
     </div>
-
-    <div class="field-group">
-      <div class="color-heading">
-        <span class="field-label" id="colorLabel">색 하나 고르기</span>
-        <div class="color-note hidden" id="colorNote"></div>
+    <div class="picker">
+      <button type="button" id="colorToggle" class="picker-toggle" aria-expanded="false" aria-controls="colorOptions">
+        <span class="step-no">2</span><span id="colorLabel">마음이 가는 색</span>
+        <span id="colorNote" class="choice-note">색 선택</span>
+      </button>
+      <div id="colorOptions" hidden>
+        <p class="pick-hint">지금 가장 눈길이 가는 색을 하나 골라 주세요.</p>
+        <div class="color-grid" id="colorRow" role="group" aria-labelledby="colorLabel"></div>
       </div>
-      <div class="color-grid" id="colorRow" role="group" aria-labelledby="colorLabel"></div>
     </div>
+    <p class="err" id="choiceError" role="status"></p>
   </section>
 
-  <p class="draw-guide">✋ 마음을 가다듬고, 꼭 왼손으로 뽑아 주세요.</p>
-
-  <section class="panel">
+  <section class="panel draw-panel" aria-labelledby="drawTitle">
     <div class="panel-title">
-      <span>2. 숫자 3개 (1~78)</span>
-      <button type="button" class="chip" id="openBoardBtn" style="min-height:36px;padding:0 11px;font-size:12.5px;">번호판에서 고르기</button>
+      <span id="drawTitle"><span class="step-no">3</span>숫자 3개 (1~78)</span>
+      <button type="button" class="chip" id="openBoardBtn" aria-haspopup="dialog">번호판에서 고르기</button>
     </div>
-
+    <p class="draw-guide">✋ 마음을 가다듬고, 꼭 왼손으로 뽑아 주세요.</p>
     <div class="num-inputs">
-      <input type="number" id="n1" aria-label="첫 번째 번호" class="num-box" min="1" max="78" inputmode="numeric" placeholder="1~78">
-      <input type="number" id="n2" aria-label="두 번째 번호" class="num-box" min="1" max="78" inputmode="numeric" placeholder="1~78">
-      <input type="number" id="n3" aria-label="세 번째 번호" class="num-box" min="1" max="78" inputmode="numeric" placeholder="1~78">
+      <label class="num-card">
+        <span>현재</span>
+        <input type="number" id="n1" aria-label="첫 번째 번호" class="num-box" min="1" max="78" inputmode="numeric" placeholder="1~78">
+      </label>
+      <label class="num-card">
+        <span>과정</span>
+        <input type="number" id="n2" aria-label="두 번째 번호" class="num-box" min="1" max="78" inputmode="numeric" placeholder="1~78">
+      </label>
+      <label class="num-card">
+        <span>방향</span>
+        <input type="number" id="n3" aria-label="세 번째 번호" class="num-box" min="1" max="78" inputmode="numeric" placeholder="1~78">
+      </label>
     </div>
-
     <div class="actions">
       <button type="button" class="btn btn-primary" id="drawBtn">카드 펼치기</button>
       <button type="button" class="btn btn-secondary" id="shuffleBtn">랜덤 셔플</button>
@@ -901,35 +1100,40 @@ input[type="text"]:focus, input[type="number"]:focus {
     <div class="err" id="errBox" role="status"></div>
   </section>
 
-  <section class="panel hidden" id="resultPanel" tabindex="-1">
+  <section class="panel hidden" id="resultPanel" tabindex="-1" aria-labelledby="resultTitle">
     <div class="panel-title">
-      <span>3. 뽑힌 3장</span>
-      <button type="button" class="chip" id="flipAllBtn" style="min-height:34px;padding:0 10px;font-size:12px;">모두 뒤집기</button>
+      <span id="resultTitle">뽑은 카드 세 장</span>
+      <button type="button" class="chip" id="flipAllBtn">모두 뒤집기</button>
     </div>
-
     <div class="spread" id="spread"></div>
-
+    <div class="result-choices">
+      <span id="resultChoice"></span>
+      <a href="#choices">주제·색 바꾸기</a>
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="statusInput">지금 상황 한마디 (선택)</label>
+      <input type="text" id="statusInput" placeholder="헤어진 지 두 달 / 이직 고민 중">
+    </div>
     <div class="field-group">
       <label class="field-label" for="storyInput">사연 적기 (선택)</label>
-      <textarea id="storyInput" class="story-area" placeholder="궁금한 점을 적으면 아래 상담 내용에 함께 들어가요." rows="3"></textarea>
+      <textarea id="storyInput" class="story-area" placeholder="가장 궁금한 점을 편하게 적어 주세요." rows="2"></textarea>
     </div>
-
     <div class="consultation">
-      <label class="panel-title" for="copyBox">4. 상담 신청</label>
-      <p class="field-label" id="copyGuide">아래 내용을 복사해 스레드 메시지로 보내주세요. 첫 질문은 무료예요. <a href="#reader">상담료와 풀이 예시 보기</a></p>
+      <label class="panel-title" for="copyBox">상담 신청</label>
+      <p class="field-label" id="copyGuide">첫 질문은 무료예요. <a href="#reader">상담료와 풀이 예시 보기</a></p>
       <textarea id="copyBox" class="copy-area" aria-describedby="copyGuide" rows="5" readonly></textarea>
     </div>
-
+    <a class="btn btn-dm" id="dmFooterLink" href="https://www.threads.com/@minamtaro" target="_blank" rel="noopener noreferrer" aria-describedby="dmGuide">상담 내용 복사하고 스레드 열기</a>
+    <p class="dm-cta-note dm-steps" id="dmGuide">
+      <a href="https://www.threads.com/@minamtaro" target="_blank" rel="noopener noreferrer">미남 타로 프로필</a>에서 <span><strong>‘메시지 보내기’</strong>를 누르고</span><br>
+      복사한 내용을 붙여넣어 <span>DM으로 보내 주세요.</span>
+    </p>
+    <p id="copyStatus" class="dm-cta-note" role="status"></p>
     <div class="actions consult-actions">
-      <button type="button" class="btn btn-primary" id="copyBtn">상담 내용 복사하기</button>
+      <button type="button" class="btn btn-secondary" id="copyBtn">상담 내용 복사하기</button>
       <button type="button" class="btn btn-secondary" id="saveBtn">기록에 저장</button>
     </div>
-    <p id="copyStatus" class="dm-cta-note" role="status"></p>
-  </section>
-
-  <section class="panel dm-cta-panel">
-    <a class="btn btn-dm" style="width:100%;" id="dmFooterLink" href="https://www.threads.com/@minamtaro" target="_blank" rel="noopener noreferrer">미남타로 스레드 열기</a>
-    <p class="dm-cta-note">@minamtaro 프로필에서 ‘메시지’를 누른 뒤<br>복사한 내용을 붙여넣고 보내주세요.</p>
+    <button class="text-btn" id="resetBtn" type="button">새로 뽑기</button>
   </section>
 
   <section class="panel reader" id="reader" tabindex="-1" aria-labelledby="readerTitle">
@@ -937,12 +1141,12 @@ input[type="text"]:focus, input[type="number"]:focus {
     <p class="qualifications">타로 마스터 1급 · 타로 심리상담사 1급</p>
     <p class="reader-intro">
       <span>고민 한마디로 시작하셔도 돼요.</span>
-      고르신 색과 카드 세 장을 함께 읽고, 지금 해볼 수 있는 일을 스레드 메시지로 직접 말씀드려요.
+      고르신 색에서 지금 가장 마음에 걸리는 부분을 살펴봐요. 세 장의 카드는 지금 상황과 그동안의 과정, 앞으로의 방향으로 나눠 읽고 스레드 메시지로 직접 답해 드려요.
     </p>
 
     <div class="consult-info">
       <p class="consult-terms"><strong>첫 질문 무료</strong><span>평일 저녁 · 주말 상담</span></p>
-      <p class="fees-label" id="feesLabel">추가 상담 요금</p>
+      <p class="fees-label" id="feesLabel">더 궁금한 점이 있을 때 선택하는 추가 상담</p>
       <dl class="fees" aria-labelledby="feesLabel">
         <div><dt>10분</dt><dd>3,000원</dd></div>
         <div><dt>20분</dt><dd>6,000원</dd></div>
@@ -960,31 +1164,51 @@ input[type="text"]:focus, input[type="number"]:focus {
         <span class="sample-caption">상담 예시 · 가상 사연<strong>“먼저 연락해도 될까요?”</strong></span>
       </summary>
       <div class="sample-body">
+        <p class="sample-pick"><span class="swatch" aria-hidden="true"></span>하늘색을 고르고 42, 10, 15번을 뽑았어요.</p>
         <p class="sample-question">헤어진 지 한 달 됐어요. 오늘 둘이 자주 가던 카페 앞에서 ‘잘 지내?’라고 썼다 지웠다 했어요.</p>
         <div class="sample-reply">
-          <p>안녕하세요~ 질문자님<br>오늘은 그 문자를 메모장에만 써두셨으면 해요</p>
-          <p>세 장을 보니 둘이 마주 앉아 웃던 때가 먼저 떠오르네요. 그때가 그리운 건지, 지금 그 사람과 다시 시작하고 싶은 건지 하루만 시간을 두고 살펴보세요.</p>
-          <p>내일도 안부가 궁금하고 답이 없어도 괜찮겠다 싶으면, 그때 짧게 한마디 건네 보세요.</p>
+          <p>안녕하세요~ 질문자님<br>‘잘 지내?’ 뒤에 한마디가 더 있는 것 같아요.<br>‘너도 가끔 내 생각 해?’</p>
+          <p>고르신 하늘색에선 차마 꺼내지 못한 말이 먼저 떠올라요. 첫 그림에선 꽃을 건네는 두 사람이 보이는데, 다음 그림에선 한 사람이 혼자 등을 들고 서 있거든요.</p>
+          <p>마지막 그림에선 두 잔 사이로 물을 조금씩 옮기고 있어요. 오늘은 ‘잘 지내?’ 아래에 내가 듣고 싶은 답을 한번 써 보세요.</p>
+          <p>‘응, 잘 지내’라는 답에 더 아플 것 같다면 오늘은 보내지 않으셔도 돼요.</p>
         </div>
       </div>
     </details>
 
+    <p class="reader-signature">인생의 꽃길을 안내드립니다</p>
     <div class="reader-links">
-      <a class="before-draw btn btn-dm" href="https://www.threads.com/@minamtaro" target="_blank" rel="noopener noreferrer">미남타로 스레드 열기</a>
-      <p class="before-draw">@minamtaro 프로필에서 ‘메시지’를 눌러 주세요.<br>본명과 연락처는 적지 않으셔도 돼요.</p>
+      <a class="before-draw btn btn-dm" href="https://www.threads.com/@minamtaro" target="_blank" rel="noopener noreferrer" aria-describedby="readerGuide">미남 타로 스레드 프로필 열기</a>
+      <a class="after-draw btn btn-dm" id="readerDmLink" href="https://www.threads.com/@minamtaro" target="_blank" rel="noopener noreferrer" aria-describedby="readerGuide">상담 내용 복사하고 스레드 열기</a>
+      <p id="readerGuide" class="dm-steps">
+        미남 타로 프로필에서 <span><strong>‘메시지 보내기’</strong>를 누르고</span><br>
+        <span class="before-draw">궁금한 점을 DM으로 보내 주세요.</span>
+        <span class="after-draw">복사한 내용을 붙여넣어 DM으로 보내 주세요.</span>
+        <small>본명과 연락처는 적지 않으셔도 돼요.</small>
+      </p>
       <a class="before-draw reader-return" href="#choices">카드 뽑으러 가기</a>
-      <a class="after-draw btn btn-secondary" href="#resultPanel">내 카드와 상담 내용 보기</a>
+      <a class="after-draw reader-return" href="#resultPanel">내 카드와 상담 내용 보기</a>
     </div>
   </section>
 
-  <section class="panel">
+  <section class="panel" id="history" aria-labelledby="histTitle">
     <div class="panel-title">
-      <span>최근 뽑은 기록</span>
-      <span style="font-size:12px;color:var(--cream-muted);font-family:'Pretendard',sans-serif;font-weight:400;" id="histCount">0건</span>
+      <span id="histTitle" tabindex="-1">최근 뽑은 기록 <span id="histCount">0건</span></span>
+      <button type="button" class="text-btn remove" hidden id="clearHistory">전체 삭제</button>
     </div>
+    <p id="histInfo" class="field-label"></p>
     <div class="hist-list" id="histList"></div>
+    <button type="button" id="moreHistory" class="text-btn" hidden>기록 더 보기</button>
   </section>
 </div>
+
+<dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+  <h2 id="confirmTitle" class="panel-title"></h2>
+  <p id="confirmMessage"></p>
+  <div class="actions">
+    <button type="button" class="btn btn-secondary" id="cancelAction" autofocus>취소</button>
+    <button type="button" class="btn btn-primary" id="confirmAction">삭제</button>
+  </div>
+</dialog>
 
 <div class="modal-bg" id="boardModal" role="dialog" aria-modal="true" aria-label="1~78 번호판">
   <div class="modal">
@@ -992,7 +1216,7 @@ input[type="text"]:focus, input[type="number"]:focus {
       <span id="boardTitle">번호 3개를 골라주세요 (0/3)</span>
       <button type="button" class="chip" id="closeBoardBtn" style="min-height:36px;padding:0 12px;font-size:13px;">닫기</button>
     </div>
-    <p style="font-size:12.5px;color:var(--cream-muted);margin:0;">중복 없이 3개를 누르면 자동으로 채워져요.</p>
+    <p style="font-size:12.5px;color:var(--cream-muted);margin:0;">서로 다른 번호 3개를 누르면 카드가 펼쳐져요.</p>
     <p class="draw-guide" style="margin:10px 0 0;">✋ 마음을 가다듬고, 꼭 왼손으로 뽑아 주세요.</p>
     <div class="board" id="boardGrid"></div>
   </div>
@@ -1106,74 +1330,49 @@ const COLORS = [
 ];
 
 const HIST_PREFIX = "minamtaro_hist_";
-const STATE_KEY_TOPIC = "minamtaro_last_topic";
-const STATE_KEY_COLOR = "minamtaro_last_color";
+const $ = id => document.getElementById(id);
+const topicToggle = $("topicToggle");
+const colorToggle = $("colorToggle");
+const numberInputs = Array.from(document.querySelectorAll(".num-box"));
+const resultPanel = $("resultPanel");
+const copyBox = $("copyBox");
+const copyStatus = $("copyStatus");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-const _memStore = Object.create(null);
-let _hasLocalStorage = false;
-try {
-  const _t = "__mt_test__";
-  window.localStorage.setItem(_t, "1");
-  window.localStorage.removeItem(_t);
-  _hasLocalStorage = true;
-} catch (e) {
-  _hasLocalStorage = false;
-}
-function storeGet(k) {
-  if (_hasLocalStorage) {
-    try { return window.localStorage.getItem(k); } catch (e) {}
-  }
-  return Object.prototype.hasOwnProperty.call(_memStore, k) ? _memStore[k] : null;
-}
-function storeSet(k, v) {
-  if (_hasLocalStorage) {
-    try { window.localStorage.setItem(k, v); return; } catch (e) {}
-  }
-  _memStore[k] = String(v);
-}
-function storeKeys() {
-  if (_hasLocalStorage) {
-    try {
-      const out = [];
-      for (let i = 0; i < window.localStorage.length; i++) out.push(window.localStorage.key(i));
-      return out;
-    } catch (e) {}
-  }
-  return Object.keys(_memStore);
-}
-
-let selectedTopic = storeGet(STATE_KEY_TOPIC) || "재회";
-let selectedColor = storeGet(STATE_KEY_COLOR) || "파랑";
+// 새 상담에서는 이전 화면의 주제와 색을 자동으로 불러오지 않는다.
+let selectedTopic = "";
+let selectedColor = "";
 let boardPick = [];
 let hasDrawn = false;
-const numberInputs = Array.from(document.querySelectorAll(".num-box"));
-const resultPanel = document.getElementById("resultPanel");
-const copyBox = document.getElementById("copyBox");
-const copyStatus = document.getElementById("copyStatus");
+let savedView = null;
+let toastTimer;
+let flipTimer;
 
 function showToast(msg) {
-  const t = document.getElementById("toast");
+  const t = $("toast");
+  clearTimeout(toastTimer);
   t.textContent = msg;
   t.classList.add("show");
-  setTimeout(() => t.classList.remove("show"), 1800);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
 }
 
-function renderTopics() {
-  const row = document.getElementById("topicRow");
-  row.innerHTML = "";
-  TOPICS.forEach(tp => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "chip" + (tp === selectedTopic ? " active" : "");
-    b.textContent = tp;
-    b.onclick = () => {
-      selectedTopic = tp;
-      storeSet(STATE_KEY_TOPIC, tp);
-      renderTopics();
-      updateConsultation();
-    };
-    row.appendChild(b);
-  });
+function showSection(el) {
+  el.focus({ preventScroll: true });
+  el.scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "start" });
+}
+
+function openPicker(toggle) {
+  for (const btn of [topicToggle, colorToggle]) {
+    const open = btn === toggle;
+    $(btn.getAttribute("aria-controls")).hidden = !open;
+    btn.setAttribute("aria-expanded", String(open));
+  }
+}
+
+for (const toggle of [topicToggle, colorToggle]) {
+  toggle.onclick = () => {
+    openPicker(toggle.getAttribute("aria-expanded") === "true" ? null : toggle);
+  };
 }
 
 function makeSwatch(color) {
@@ -1184,39 +1383,69 @@ function makeSwatch(color) {
   return swatch;
 }
 
-function renderColors() {
-  const row = document.getElementById("colorRow");
-  const note = document.getElementById("colorNote");
-  if (!row.children.length) {
-    COLORS.forEach(color => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "chip";
-      button.value = color.name;
-      button.append(makeSwatch(color), color.name);
-      button.onclick = () => {
-        selectedColor = color.name;
-        storeSet(STATE_KEY_COLOR, selectedColor);
-        renderColors();
-        updateConsultation();
-      };
-      row.appendChild(button);
-    });
+function markSelection(row, value) {
+  for (const b of row.children) {
+    const active = b.value === value;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-pressed", String(active));
   }
-  const current = COLORS.find(c => c.name === selectedColor) || COLORS.find(c => c.name === "파랑");
-  selectedColor = current.name;
-  Array.from(row.children).forEach(button => {
-    const active = button.value === selectedColor;
-    button.classList.toggle("active", active);
-    button.setAttribute("aria-pressed", String(active));
-  });
-  note.textContent = "";
-  note.append(makeSwatch(current), "선택한 색: " + selectedColor);
-  note.classList.remove("hidden");
+}
+
+function renderChoices() {
+  markSelection($("topicRow"), selectedTopic);
+  markSelection($("colorRow"), selectedColor);
+  const color = COLORS.find(c => c.name === selectedColor);
+  $("topicNote").textContent = selectedTopic || "주제 선택";
+  $("colorNote").textContent = "";
+  if (color) {
+    $("colorNote").append(makeSwatch(color), color.name);
+  } else {
+    $("colorNote").textContent = "색 선택";
+  }
+  topicToggle.classList.toggle("picked-step", !!selectedTopic);
+  colorToggle.classList.toggle("picked-step", !!color);
+  $("drawTitle").classList.toggle("picked-step", !!(selectedTopic && color));
+  $("choiceError").textContent = "";
+}
+
+function choose(isTopic, name) {
+  if (isTopic) selectedTopic = name;
+  else selectedColor = name;
+  renderChoices();
+  const next = !selectedTopic ? topicToggle : !selectedColor ? colorToggle : null;
+  openPicker(next);
+  (next || (isTopic ? topicToggle : colorToggle)).focus({ preventScroll: true });
+  updateConsultation();
+}
+
+function addOption(name, color) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "chip";
+  button.value = name;
+  if (color) button.appendChild(makeSwatch(color));
+  button.append(name);
+  button.onclick = () => choose(!color, name);
+  $(color ? "colorRow" : "topicRow").appendChild(button);
+}
+TOPICS.forEach(name => addOption(name));
+COLORS.forEach(c => addOption(c.name, c));
+renderChoices();
+
+function choicesReady() {
+  if (selectedTopic && selectedColor) return true;
+  const target = !selectedTopic ? topicToggle : colorToggle;
+  openPicker(target);
+  $("choiceError").textContent = !selectedTopic
+    ? "카드를 뽑기 전에 고민 주제를 하나 골라 주세요."
+    : "카드를 뽑기 전에 마음이 가는 색을 하나 골라 주세요.";
+  target.focus({ preventScroll: true });
+  $("choices").scrollIntoView({ block: "nearest" });
+  return false;
 }
 
 function validateNumbers() {
-  const err = document.getElementById("errBox");
+  const err = $("errBox");
   err.textContent = "";
   const vals = numberInputs.map(input => input.valueAsNumber);
   if (vals.some(v => !Number.isInteger(v) || v < 1 || v > 78)) {
@@ -1224,12 +1453,11 @@ function validateNumbers() {
     return null;
   }
   if (new Set(vals).size !== 3) {
-    err.textContent = "중복 없이 서로 다른 숫자 3개를 골라주세요.";
+    err.textContent = "서로 다른 숫자 3개를 골라 주세요.";
     return null;
   }
   return vals;
 }
-
 function fitCopyBox() {
   if (!copyBox.clientWidth) return;
   copyBox.style.height = "auto";
@@ -1239,7 +1467,7 @@ function fitCopyBox() {
 
 // 화면, 클립보드, 저장 기록에 같은 시점의 선택값을 사용한다.
 function updateConsultation() {
-  if (resultPanel.classList.contains("hidden")) return null;
+  if (resultPanel.classList.contains("hidden") || !selectedTopic || !selectedColor) return null;
   const nums = validateNumbers();
   if (!nums) return null;
   const data = {
@@ -1250,6 +1478,9 @@ function updateConsultation() {
     cards: nums.map(n => DECK[n].name),
     story: document.getElementById("storyInput").value.trim()
   };
+  const color = COLORS.find(c => c.name === selectedColor);
+  $("resultChoice").textContent = selectedTopic + " · ";
+  $("resultChoice").append(makeSwatch(color), selectedColor);
   const lines = [
     `주제: ${data.topic}`,
     `상태: ${data.status}`,
@@ -1268,6 +1499,9 @@ function updateConsultation() {
 }
 
 function renderResult(vals, autoFlip = false, scrollToResult = true) {
+  if (!choicesReady()) return;
+  clearTimeout(flipTimer);
+  openPicker(null);
   hasDrawn = true;
   vals.forEach((n, i) => {
     if (numberInputs[i].valueAsNumber !== n) numberInputs[i].value = n;
@@ -1279,27 +1513,30 @@ function renderResult(vals, autoFlip = false, scrollToResult = true) {
   spread.innerHTML = "";
   cards.forEach((c, idx) => {
     const num = String(c.num).padStart(2, "0");
-    const slot = document.createElement("div");
+    const slot = document.createElement("button");
+    slot.type = "button";
+    slot.setAttribute("aria-label", roles[idx] + " " + c.num + "번 " + c.name + " 뒤집기");
+    slot.setAttribute("aria-pressed", String(autoFlip));
     slot.className = "slot" + (autoFlip ? " flipped" : "");
-    slot.onclick = () => slot.classList.toggle("flipped");
+    slot.onclick = () => flipCard(slot, !slot.classList.contains("flipped"));
 
-    const inner = document.createElement("div");
+    const inner = document.createElement("span");
     inner.className = "slot-inner";
 
-    const back = document.createElement("div");
+    const back = document.createElement("span");
     back.className = "face face-back";
-    const roleEl = document.createElement("div");
-    roleEl.className = "back-role";
+    const roleEl = document.createElement("span");
+    roleEl.className = "slot-caption";
     roleEl.textContent = roles[idx];
-    const numEl = document.createElement("div");
+    const numEl = document.createElement("span");
     numEl.className = "back-num";
     numEl.textContent = c.num;
-    const hintEl = document.createElement("div");
+    const hintEl = document.createElement("span");
     hintEl.className = "back-hint";
     hintEl.textContent = "눌러서 뒤집기";
-    back.append(roleEl, numEl, hintEl);
+    back.append(numEl, hintEl);
 
-    const front = document.createElement("div");
+    const front = document.createElement("span");
     front.className = "face face-front";
     const img = document.createElement("img");
     img.className = "card-img";
@@ -1308,7 +1545,7 @@ function renderResult(vals, autoFlip = false, scrollToResult = true) {
     img.loading = "lazy";
     img.decoding = "async";
     img.draggable = false;
-    const cap = document.createElement("div");
+    const cap = document.createElement("span");
     cap.className = "card-cap";
     const noEl = document.createElement("span");
     noEl.className = "card-no";
@@ -1320,197 +1557,340 @@ function renderResult(vals, autoFlip = false, scrollToResult = true) {
     front.append(img, cap);
 
     inner.append(back, front);
-    slot.appendChild(inner);
+    slot.append(roleEl, inner);
     spread.appendChild(slot);
   });
 
   resultPanel.classList.remove("hidden");
   updateConsultation();
-  if (scrollToResult) resultPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (scrollToResult) showSection(resultPanel);
 }
 
-function getHistory() {
-  const items = [];
-  for (const k of storeKeys()) {
-    if (k && k.startsWith(HIST_PREFIX)) {
-      try {
-        const item = JSON.parse(storeGet(k));
-        if (!Array.isArray(item.nums) || item.nums.length !== 3 || new Set(item.nums).size !== 3) continue;
-        if (item.nums.some(n => !Number.isInteger(n) || !DECK[n])) continue;
-        items.push({ key: k, ...item, cards: item.nums.map(n => DECK[n].name) });
-      } catch (e) {}
-    }
-  }
-  return items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+function flipCard(slot, faceUp) {
+  slot.classList.toggle("flipped", faceUp);
+  slot.setAttribute("aria-pressed", String(faceUp));
 }
+$("flipAllBtn").onclick = () => {
+  clearTimeout(flipTimer);
+  const slots = [...$("spread").children];
+  const anyClosed = slots.some(s => !s.classList.contains("flipped"));
+  slots.forEach(s => flipCard(s, anyClosed));
+};
 
-function renderHistory() {
-  const list = document.getElementById("histList");
-  const count = document.getElementById("histCount");
-  const items = getHistory();
-  count.textContent = items.length + "건";
-  list.innerHTML = "";
-  if (items.length === 0) {
-    list.innerHTML = '<div class="empty-note">아직 저장된 기록이 없어요. 카드를 펼친 뒤 저장해 보세요.</div>';
-    return;
-  }
-  items.slice(0, 20).forEach(it => {
+const board = $("boardModal");
+function closeBoard() {
+  board.classList.remove("open");
+  document.querySelector(".wrap").removeAttribute("inert");
+  document.body.classList.remove("choosing");
+  $("openBoardBtn").focus({ preventScroll: true });
+}
+function openBoard() {
+  if (!choicesReady()) return;
+  boardPick = [];
+  $("errBox").textContent = "";
+  $("boardTitle").textContent = "번호 3개를 골라주세요 (0/3)";
+  const grid = $("boardGrid");
+  grid.textContent = "";
+  for (let i = 1; i <= 78; i++) {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "hist-item";
-    const d = new Date(it.ts || Date.now());
-    const stamp = `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-    const head = document.createElement("div");
-    head.className = "hist-head";
-    const info = document.createElement("span");
-    info.textContent = `${it.topic} · ${it.status} · ${it.color}`;
-    const time = document.createElement("span");
-    time.textContent = stamp;
-    head.append(info, time);
-    const summary = document.createElement("div");
-    summary.className = "hist-cards";
-    summary.textContent = `${it.nums.join(", ")} → ${it.cards.join(" · ")}`;
-    b.append(head, summary);
+    b.className = "tile";
+    b.textContent = i;
+    b.setAttribute("aria-pressed", "false");
     b.onclick = () => {
-      selectedTopic = it.topic;
-      selectedColor = it.color;
-      document.getElementById("statusInput").value = it.status === "미기재" ? "" : it.status;
-      document.getElementById("storyInput").value = it.story || "";
-      renderTopics();
-      renderColors();
-      renderResult(it.nums, true);
-    };
-    list.appendChild(b);
-  });
-}
-
-function buildBoard() {
-  const grid = document.getElementById("boardGrid");
-  grid.innerHTML = "";
-  for (let i = 1; i <= 78; i++) {
-    const t = document.createElement("button");
-    t.type = "button";
-    t.className = "tile" + (boardPick.includes(i) ? " picked" : "");
-    t.textContent = i;
-    t.onclick = () => {
-      if (boardPick.includes(i)) {
-        boardPick = boardPick.filter(x => x !== i);
-      } else if (boardPick.length < 3) {
-        boardPick.push(i);
-      }
-      document.getElementById("boardTitle").textContent = `번호 3개를 골라주세요 (${boardPick.length}/3)`;
-      buildBoard();
+      if (boardPick.includes(i)) boardPick = boardPick.filter(x => x !== i);
+      else boardPick.push(i);
+      b.classList.toggle("picked", boardPick.includes(i));
+      b.setAttribute("aria-pressed", String(boardPick.includes(i)));
+      $("boardTitle").textContent = "번호 3개를 골라주세요 (" + boardPick.length + "/3)";
       if (boardPick.length === 3) {
-        document.getElementById("boardModal").classList.remove("open");
+        closeBoard();
         renderResult(boardPick, true);
       }
     };
-    grid.appendChild(t);
+    grid.appendChild(b);
   }
+  board.classList.add("open");
+  document.querySelector(".wrap").setAttribute("inert", "");
+  document.body.classList.add("choosing");
+  board.querySelector(".modal").scrollTop = 0;
+  $("closeBoardBtn").focus({ preventScroll: true });
 }
+$("openBoardBtn").onclick = openBoard;
+$("closeBoardBtn").onclick = closeBoard;
+board.onclick = e => { if (e.target === board) closeBoard(); };
+board.onkeydown = e => {
+  if (e.key === "Escape") closeBoard();
+  if (e.key !== "Tab") return;
+  const first = $("closeBoardBtn"), last = $("boardGrid").lastElementChild;
+  if (e.shiftKey && e.target === first) { e.preventDefault(); last.focus(); }
+  if (!e.shiftKey && e.target === last) { e.preventDefault(); first.focus(); }
+};
 
-document.getElementById("drawBtn").onclick = () => {
+$("drawBtn").onclick = () => {
+  if (!choicesReady()) return;
+  if (numberInputs.every(input => !input.value && !input.validity.badInput)) {
+    openBoard();
+    return;
+  }
   const vals = validateNumbers();
   if (vals) renderResult(vals, true);
 };
 
-document.getElementById("shuffleBtn").onclick = () => {
-  const pool = [];
-  for (let i = 1; i <= 78; i++) pool.push(i);
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
+$("shuffleBtn").onclick = () => {
+  if (!choicesReady()) return;
+  const pool = Array.from({length: 78}, (_, i) => i + 1);
+  const vals = Array.from({length: 3}, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  renderResult(vals, reducedMotion.matches);
+  if (reducedMotion.matches) return;
+  const cards = [...$("spread").children];
+  function reveal() {
+    const slot = cards.shift();
+    if (slot && slot.isConnected) flipCard(slot, true);
+    if (cards.length) flipTimer = setTimeout(reveal, 180);
   }
-  const vals = pool.slice(0, 3);
-  renderResult(vals, false);
-  setTimeout(() => {
-    document.querySelectorAll(".slot").forEach((s, idx) => {
-      setTimeout(() => s.classList.add("flipped"), idx * 180);
-    });
-  }, 160);
+  flipTimer = setTimeout(reveal, 160);
 };
 
-document.getElementById("flipAllBtn").onclick = () => {
-  const slots = [...document.querySelectorAll(".slot")];
-  const anyClosed = slots.some(s => !s.classList.contains("flipped"));
-  slots.forEach(s => s.classList.toggle("flipped", anyClosed));
-};
+function hideResult() {
+  clearTimeout(flipTimer);
+  resultPanel.classList.add("hidden");
+  copyBox.value = "";
+  copyStatus.textContent = "";
+  $("spread").textContent = "";
+  $("resultChoice").textContent = "";
+}
 
-document.getElementById("copyBtn").onclick = async () => {
-  if (!updateConsultation()) return;
-  const text = copyBox.value;
+$("storyInput").addEventListener("input", updateConsultation);
+$("statusInput").addEventListener("input", updateConsultation);
+window.addEventListener("resize", fitCopyBox);
+if (document.fonts) document.fonts.ready.then(fitCopyBox);
+numberInputs.forEach(input => input.addEventListener("input", () => {
+  $("errBox").textContent = "";
+  if (!hasDrawn) return;
+  const vals = validateNumbers();
+  if (vals) renderResult(vals, true, false);
+  else hideResult();
+}));
+// 사연은 주소에 넣지 않는다. 스레드에서는 손님이 직접 붙여넣고 보낸다.
+function selectCopyText() {
+  copyBox.focus({ preventScroll: true });
+  copyBox.select();
+  copyBox.setSelectionRange(0, copyBox.value.length);
+}
+
+function copySelection() {
+  try {
+    selectCopyText();
+    const ok = document.execCommand("copy");
+    if (ok) {
+      copyBox.setSelectionRange(0, 0);
+      copyBox.blur();
+    }
+    return ok;
+  } catch (error) { return false; }
+}
+
+async function copyMessage(text, forThreads) {
   let copied = false;
   try {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      await navigator.clipboard.writeText(text);
-      copied = true;
-    }
-  } catch (e) {
-    // 클립보드 권한이 제한된 브라우저에서는 아래의 선택 복사를 사용한다.
+    await navigator.clipboard.writeText(text);
+    copied = true;
+  } catch (error) {
+    if (!forThreads && copyBox.value === text) copied = copySelection();
   }
   if (copyBox.value !== text) return;
   if (!copied) {
-    copyBox.focus({ preventScroll: true });
-    copyBox.select();
-    copyBox.setSelectionRange(0, text.length);
-    try { copied = document.execCommand("copy"); } catch (e) { copied = false; }
+    selectCopyText();
+    copyStatus.textContent = "위 내용을 길게 눌러 복사한 뒤 ‘미남 타로 프로필’ 링크를 눌러 주세요.";
+  } else {
+    copyStatus.textContent = "복사했어요. 위의 ‘미남 타로 프로필’ 링크를 눌러 주세요.";
   }
-  copyStatus.textContent = copied
-    ? "복사했어요. 스레드 메시지에 붙여넣어 보내주세요."
-    : "자동 복사가 되지 않았어요. 위 상담 내용을 길게 눌러 복사해 주세요.";
+}
+
+$("copyBtn").onclick = () => {
+  if (updateConsultation()) copyMessage(copyBox.value, false);
+};
+function openThreads(e) {
+  if (!updateConsultation()) {
+    e.preventDefault();
+    return;
+  }
+  // 링크를 여는 사용자 동작 안에서 먼저 복사한다. 복사에 실패하면 현재 화면을 유지한다.
+  if (copySelection()) {
+    copyStatus.textContent = "복사했어요. 스레드가 열리지 않으면 위의 ‘미남 타로 프로필’ 링크를 눌러 주세요.";
+    return;
+  }
+  e.preventDefault();
+  copyBox.scrollIntoView({ block: "start" });
+  copyMessage(copyBox.value, true);
+}
+$("dmFooterLink").addEventListener("click", openThreads);
+$("readerDmLink").addEventListener("click", openThreads);
+const memory = new Map();
+let visibleCount = 5;
+function getHistory() {
+  const records = new Map(memory);
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith(HIST_PREFIX)) records.set(key, localStorage.getItem(key));
+    }
+  } catch (error) { /* 저장소를 쓸 수 없는 경우 현재 화면의 기록만 사용한다. */ }
+  const items = [];
+  for (const [key, value] of records) {
+    try {
+      const item = JSON.parse(value);
+      if (!Array.isArray(item.nums) || item.nums.length !== 3 || new Set(item.nums).size !== 3) continue;
+      if (item.nums.some(n => !Number.isInteger(n) || !DECK[n])) continue;
+      items.push({ ...item, key, cards: item.nums.map(n => DECK[n].name) });
+    } catch (error) { /* 다른 형식의 저장값은 건드리지 않는다. */ }
+  }
+  return items.sort((a, b) => b.ts - a.ts);
+}
+
+function restoreRecord(item) {
+  selectedTopic = TOPICS.includes(item.topic) ? item.topic : "";
+  selectedColor = COLORS.some(c => c.name === item.color) ? item.color : "";
+  $("statusInput").value = item.status === "미기재" ? "" : item.status || "";
+  $("storyInput").value = item.story || "";
+  renderChoices();
+  hideResult();
+  savedView = null;
+  numberInputs.forEach((input, i) => input.value = item.nums[i]);
+  if (!choicesReady()) { hasDrawn = false; return; }
+  renderResult(item.nums, true);
+  savedView = { key: item.key, text: copyBox.value };
+}
+
+function resetReading() {
+  hideResult();
+  savedView = null;
+  hasDrawn = false;
+  selectedTopic = "";
+  selectedColor = "";
+  boardPick = [];
+  for (const el of [...numberInputs, $("statusInput"), $("storyInput")]) el.value = "";
+  $("errBox").textContent = "";
+  renderChoices();
+  openPicker(topicToggle);
+}
+
+const dialog = $("confirmDialog");
+function askBefore(title, message, action, onConfirm) {
+  if (typeof dialog.showModal !== "function") {
+    if (window.confirm(title + " " + message)) onConfirm();
+    return;
+  }
+  $("confirmTitle").textContent = title;
+  $("confirmMessage").textContent = message;
+  $("confirmAction").textContent = action;
+  $("confirmAction").onclick = () => {
+    dialog.close();
+    onConfirm();
+  };
+  dialog.showModal();
+}
+$("cancelAction").onclick = () => dialog.close();
+dialog.onclose = () => { if (!dialog.open) $("confirmAction").onclick = null; };
+$("resetBtn").onclick = () => {
+  const reset = () => {
+    resetReading();
+    showSection($("choices"));
+  };
+  if (savedView?.text === copyBox.value || (!$("statusInput").value && !$("storyInput").value)) reset();
+  else askBefore("새로 뽑을까요?", "저장하지 않은 내용은 사라져요. 저장한 기록은 그대로 남아요.", "새로 뽑기", reset);
 };
 
-document.getElementById("saveBtn").onclick = () => {
+function requestRemoval(keys, all) {
+  const clearsOpen = savedView && keys.includes(savedView.key) && savedView.text === copyBox.value;
+  const title = all ? "기록 " + keys.length + "건을 모두 삭제할까요?" : "이 기록을 삭제할까요?";
+  const message = (clearsOpen ? "열어둔 이 기록도 화면에서 지워져요. " : "") + "이 브라우저에서 삭제한 기록은 되돌릴 수 없어요.";
+  askBefore(title, message, all ? "전체 삭제" : "삭제", () => {
+    let failed = 0;
+    for (const key of keys) {
+      if (!key.startsWith(HIST_PREFIX)) continue;
+      if (!memory.delete(key)) {
+        try { localStorage.removeItem(key); }
+        catch (error) { failed++; continue; }
+      }
+      if (savedView?.key === key) {
+        if (clearsOpen) resetReading();
+        else savedView = null;
+      }
+    }
+    renderHistory();
+    $("histTitle").focus({preventScroll: true});
+    showToast(failed ? failed + "건을 삭제하지 못했어요." : "기록을 삭제했어요.");
+  });
+}
+
+function renderHistory() {
+  const list = $("histList");
+  const items = getHistory();
+  $("histCount").textContent = items.length + "건";
+  $("clearHistory").hidden = !items.length;
+  $("clearHistory").onclick = () => requestRemoval(items.map(item => item.key), true);
+  $("moreHistory").hidden = items.length <= visibleCount;
+  $("histInfo").textContent = items.length ? "이 브라우저에 저장한 기록이에요. 누르면 사연까지 다시 열려요." : "";
+  list.textContent = "";
+  if (!items.length) {
+    const blank = document.createElement("div");
+    blank.className = "empty-note";
+    blank.textContent = "‘기록에 저장’을 누른 내용만 이 브라우저에 남아요.";
+    list.append(blank);
+    return;
+  }
+  for (const item of items.slice(0, visibleCount)) {
+    const row = document.createElement("div");
+    row.className = "hist-row";
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "hist-item";
+    const date = new Date(item.ts);
+    const stamp = (date.getMonth()+1) + "/" + date.getDate() + " " +
+      String(date.getHours()).padStart(2,"0") + ":" + String(date.getMinutes()).padStart(2,"0");
+    const head = document.createElement("span");
+    head.className = "hist-head";
+    const info = document.createElement("span");
+    info.textContent = [item.topic, item.color].filter(Boolean).join(" · ");
+    const time = document.createElement("span");
+    time.textContent = stamp;
+    head.append(info, time);
+    const summary = document.createElement("span");
+    summary.className = "hist-cards";
+    summary.textContent = item.nums.join(", ") + " → " + item.cards.join(" · ");
+    b.append(head, summary);
+    b.onclick = () => restoreRecord(item);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "text-btn remove";
+    remove.textContent = "삭제";
+    remove.setAttribute("aria-label", stamp + " " + info.textContent + " 기록 삭제");
+    remove.onclick = () => requestRemoval([item.key], false);
+    row.append(b, remove);
+    list.append(row);
+  }
+}
+$("moreHistory").onclick = () => {
+  visibleCount += 10;
+  renderHistory();
+};
+$("saveBtn").onclick = () => {
   const data = updateConsultation();
   if (!data) return;
   const ts = Date.now();
   const key = HIST_PREFIX + ts;
-  storeSet(key, JSON.stringify({ ...data, ts }));
+  const value = JSON.stringify({ ...data, ts });
+  try { localStorage.setItem(key, value); }
+  catch (error) { memory.set(key, value); }
+  savedView = {key, text: copyBox.value};
   renderHistory();
-  showToast(_hasLocalStorage ? "기록에 저장했어요!" : "이 화면에서만 임시 저장됐어요(앱에서 저장 가능).");
+  showToast(memory.has(key) ? "이 화면에서만 임시 저장됐어요." : "이 브라우저에 저장했어요.");
 };
-
-document.getElementById("storyInput").addEventListener("input", updateConsultation);
-document.getElementById("statusInput").addEventListener("input", updateConsultation);
-window.addEventListener("resize", fitCopyBox);
-if (document.fonts) document.fonts.ready.then(fitCopyBox);
-
-// 첫 추첨 후에는 번호를 직접 고쳐도 화면을 이동하지 않고 결과를 맞춘다.
-numberInputs.forEach(input => input.addEventListener("input", () => {
-  if (!hasDrawn) {
-    document.getElementById("errBox").textContent = "";
-    return;
-  }
-  const vals = validateNumbers();
-  if (vals) {
-    renderResult(vals, true, false);
-  } else {
-    resultPanel.classList.add("hidden");
-    copyBox.value = "";
-    copyStatus.textContent = "";
-    document.getElementById("spread").textContent = "";
-  }
-}));
-
-document.getElementById("openBoardBtn").onclick = () => {
-  boardPick = [];
-  document.getElementById("boardTitle").textContent = "번호 3개를 골라주세요 (0/3)";
-  buildBoard();
-  document.getElementById("boardModal").classList.add("open");
-};
-
-document.getElementById("closeBoardBtn").onclick = () => {
-  document.getElementById("boardModal").classList.remove("open");
-};
-
-document.getElementById("boardModal").onclick = (e) => {
-  if (e.target.id === "boardModal") {
-    document.getElementById("boardModal").classList.remove("open");
-  }
-};
-
-renderTopics();
-renderColors();
+window.addEventListener("storage", e => {
+  if (!e.key || e.key.startsWith(HIST_PREFIX)) renderHistory();
+});
 renderHistory();
 </script>
 </body>
