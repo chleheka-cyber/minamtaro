@@ -90,7 +90,7 @@ header {
   font-weight: 400;
 }
 
-.guide-link::after, .sample summary::after {
+.guide-link::after {
   content: "";
   width: 7px;
   height: 7px;
@@ -101,8 +101,8 @@ header {
   flex-shrink: 0;
 }
 
-.guide-link:hover, .sample summary:hover { color: #fff0c8; }
-.guide-link:focus-visible, .sample summary:focus-visible {
+.guide-link:hover { color: #fff0c8; }
+.guide-link:focus-visible {
   outline: 2px solid var(--gold-bright);
   outline-offset: 2px;
 }
@@ -121,6 +121,45 @@ h1 {
   word-break: keep-all;
   color: var(--cream-muted);
   margin: 0;
+}
+
+.hero-intro {
+  margin: 0 auto 10px;
+  max-width: 34em;
+  color: var(--cream);
+  font-size: clamp(13px, 3.6vw, 14.5px);
+  line-height: 1.65;
+  word-break: keep-all;
+}
+
+.hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 10px 0 2px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--gold-dim);
+  background: rgba(23, 45, 39, 0.72);
+  color: var(--cream);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+
+.badge-free {
+  background: var(--gold);
+  border-color: var(--gold-bright);
+  color: #161d1a;
+  font-weight: 700;
 }
 
 .tagline {
@@ -511,8 +550,6 @@ input[type="text"]:focus, input[type="number"]:focus {
   font-size: 13.5px;
 }
 .result-choices a { padding: 6px 0; }
-.sample-pick { font-size: 13px; color: var(--gold-bright); margin: 0 0 8px; }
-.sample-pick .swatch { background: #76b7db; }
 .reader-signature { text-align: center; font: 500 14px "Hahmlet", serif; color: var(--gold); margin: 18px 0 0; }
 .dm-cta-note {
   font-size: 13px;
@@ -563,74 +600,92 @@ input[type="text"]:focus, input[type="number"]:focus {
 }
 .consult-terms strong { color: var(--gold-bright); font-size: 15px; }
 .consult-terms span { color: var(--cream-muted); font-size: 13px; }
-.fees {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 9px 0 0;
-  text-align: center;
-  background: rgba(212,175,106,.075);
-  border-radius: 10px;
-  padding: 10px 0;
-}
-.fees-label { margin: 10px 0 0; color: var(--cream-muted); font-size: 13px; }
-.fees div + div { border-left: 1px solid var(--gold-dim); }
-.fees dt { color: var(--cream-muted); font-size: 13px; }
-.fees dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
-.sample {
+
+/* 상담 분야별 예시 */
+.examples {
   margin: 18px 0 0;
   border-top: 1px solid var(--gold-dim);
-  border-bottom: 1px solid var(--gold-dim);
+  padding-top: 16px;
 }
-.sample summary {
-  display: flex;
-  align-items: center;
-  min-height: 100px;
-  color: var(--gold-bright);
-  cursor: pointer;
-  list-style: none;
-  line-height: 1.5;
-  padding: 14px 0;
-}
-.sample summary::-webkit-details-marker { display: none; }
-.sample[open] summary::after { transform: rotate(225deg); margin-top: 4px; }
-.sample-caption { flex: 1; font-size: 12.5px; }
-.sample-caption strong {
-  display: block;
-  font-family: "Hahmlet", serif;
-  font-size: 16px;
-  color: var(--cream);
-  margin-top: 5px;
-}
-.sample-cards {
-  position: relative;
-  width: 86px;
-  flex: 0 0 86px;
-  height: 64px;
-  margin-right: 12px;
-}
-.sample-cards img {
-  position: absolute;
-  left: 24px;
-  width: 38px;
-  height: 64px;
-  border-radius: 4px;
-  border: 2px solid var(--parchment);
-  box-shadow: 0 2px 7px #07130e;
-  object-fit: cover;
-}
-.sample-cards img:first-child { transform: translate(-19px,3px) rotate(-14deg); }
-.sample-cards img:nth-child(2) { z-index: 1; transform: translateY(-2px); }
-.sample-cards img:last-child { transform: translate(19px,3px) rotate(14deg); }
-.sample-body { padding-bottom: 16px; }
-.sample-question { margin: 0 0 12px; }
-.sample-reply {
+.examples h3 {
   margin: 0;
-  border-left: 2px solid var(--gold);
-  padding: 0 0 0 14px;
-  color: #eee5cf;
+  font: 700 16px/1.45 "Hahmlet", serif;
+  color: var(--gold-bright);
 }
-.sample-reply p { margin: 0; }
-.sample-reply p + p { margin-top: 10px; }
+.examples-hint {
+  margin: 4px 0 12px;
+  color: var(--cream-muted);
+  font-size: 13px;
+}
+.example-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.example-tab {
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--gold-dim);
+  background: rgba(23, 45, 39, 0.7);
+  color: var(--cream);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.example-tab:active { transform: scale(0.96); }
+.example-tab[aria-selected="true"] {
+  background: var(--gold);
+  border-color: var(--gold-bright);
+  color: #161d1a;
+}
+.example-panel {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--gold-dim);
+  background: rgba(11, 22, 19, 0.58);
+}
+.example-sub {
+  margin: 0 0 10px;
+  color: var(--gold-bright);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.example-q {
+  margin: 0 0 10px;
+  font-family: "Hahmlet", serif;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--cream);
+}
+.example-a {
+  margin: 0;
+  padding-left: 13px;
+  border-left: 2px solid var(--gold);
+  color: #eee5cf;
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+.example-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  margin-top: 13px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--gold);
+  background: rgba(23, 45, 39, 0.85);
+  color: var(--gold-bright);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.example-cta:active { transform: scale(0.97); }
 .reader-links { margin-top: 16px; text-align: center; }
 .reader-links > a { display: flex; }
 .reader-links p { font-size: 13px; color: var(--cream-muted); margin: 10px 0 0; }
@@ -643,14 +698,37 @@ input[type="text"]:focus, input[type="number"]:focus {
   text-underline-offset: 4px;
   margin-top: 6px;
 }
-@media (max-width: 359px) {
-  .sample-cards { flex-basis: 68px; margin-right: 12px; transform: scale(.76); }
-  .sample-cards img { left: 15px; }
-  .sample-caption strong { font-size: 14px; }
-  .qualifications, .guide-link { font-size: 12px; }
+.channel-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin-top: 10px;
+  color: var(--cream-muted);
+  font-size: 13px;
 }
-@media (max-width: 319px) {
-  .sample-cards { display: none; }
+.channel-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--gold-bright);
+  text-underline-offset: 3px;
+}
+.disclaimer {
+  margin: 4px 0 0;
+  text-align: center;
+  color: var(--cream-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+@media (max-width: 359px) {
+  .qualifications, .guide-link { font-size: 12px; }
+  .badge { font-size: 11px; padding: 2px 8px; }
+  .hero-intro { font-size: 12.5px; }
+  .example-panel { padding: 12px; }
+  .example-q { font-size: 14px; }
 }
 
 .consultation {
@@ -1009,7 +1087,7 @@ body.choosing { overflow: hidden; }
 }
 </style>
 <meta property="og:title" content="미남타로 78장 뽑기">
-<meta property="og:description" content="당신이 고른 색에서 마음을 읽고, 세 장의 카드에서 길을 찾습니다. 주제와 색을 고르고 78장 중 세 장을 뽑아 보세요.">
+<meta property="og:description" content="재회, 일, 돈 고민을 세 장의 카드로 함께 짚어봅니다. 색과 숫자 3개를 골라 78장 중 카드를 뽑아 보세요. 첫 질문 무료.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chleheka-cyber.github.io/minamtaro/">
 <meta property="og:image" content="https://chleheka-cyber.github.io/minamtaro/og.png">
@@ -1048,9 +1126,15 @@ body.choosing { overflow: hidden; }
       </g>
     </svg>
     <h1>미남타로 78장 뽑기</h1>
-    <p class="tagline">당신이 고른 색에서 마음을 읽고<br>세 장의 카드에서 길을 찾습니다</p>
+    <p class="tagline">인생의 꽃길을 안내드립니다</p>
+    <p class="hero-intro">미남 타로 선생님은 재회, 일, 돈에 관한 고민을 듣습니다.<br>세 장의 카드로 다음 선택을 함께 짚어봅니다.</p>
     <p class="subtitle">색 하나 · 숫자 3개(1~78)로 카드를 뽑아<br>미남타로 선생님께 상담을 신청해요</p>
-    <a class="guide-link" href="#consultationGuide">첫 질문 무료<span>선생님 소개와 상담 안내</span></a>
+    <div class="hero-badges" aria-label="상담 안내와 자격">
+      <span class="badge badge-free">첫 질문 무료</span>
+      <span class="badge">타로 마스터 1급</span>
+      <span class="badge">타로 심리상담사 1급</span>
+    </div>
+    <a class="guide-link" href="#consultationGuide">상담 분야와 예시 보기</a>
   </header>
 
   <section class="panel" id="choices" tabindex="-1" aria-label="주제와 색 선택">
@@ -1121,7 +1205,7 @@ body.choosing { overflow: hidden; }
     </div>
     <div class="consultation">
       <label class="panel-title" for="copyBox">상담 신청</label>
-      <p class="field-label" id="copyGuide">첫 질문은 무료예요. <a href="#consultationGuide">상담료와 풀이 예시 보기</a></p>
+      <p class="field-label" id="copyGuide">첫 질문은 무료예요. <a href="#consultationGuide">상담 분야와 예시 보기</a></p>
       <textarea id="copyBox" class="copy-area" aria-describedby="copyGuide" rows="5" readonly></textarea>
     </div>
     <a class="btn btn-dm" id="dmFooterLink" href="https://www.threads.com/@minamtaro" target="_blank" rel="noopener noreferrer" aria-describedby="dmGuide">상담 내용 복사하고 스레드 열기</a>
@@ -1147,33 +1231,38 @@ body.choosing { overflow: hidden; }
 
     <div class="consult-info">
       <p class="consult-terms"><strong>첫 질문 무료</strong><span>평일 저녁 · 주말 상담</span></p>
-      <p class="fees-label" id="feesLabel">더 궁금한 점이 있을 때 선택하는 추가 상담</p>
-      <dl class="fees" aria-labelledby="feesLabel">
-        <div><dt>10분</dt><dd>3,000원</dd></div>
-        <div><dt>20분</dt><dd>6,000원</dd></div>
-        <div><dt>30분</dt><dd>9,000원</dd></div>
-      </dl>
     </div>
 
-    <details class="sample">
-      <summary>
-        <span class="sample-cards" aria-hidden="true">
-          <img src="cards/42.jpg" alt="" loading="lazy" width="38" height="64">
-          <img src="cards/10.jpg" alt="" loading="lazy" width="38" height="64">
-          <img src="cards/15.jpg" alt="" loading="lazy" width="38" height="64">
-        </span>
-        <span class="sample-caption">재회 · 가상 상담 예시<strong>“먼저 연락해도 될까요?”</strong></span>
-      </summary>
-      <div class="sample-body">
-        <p class="sample-pick"><span class="swatch" aria-hidden="true"></span>하늘색을 고르고 42, 10, 15번을 뽑았어요.</p>
-        <p class="sample-question">헤어진 지 한 달 됐어요. 오늘 둘이 자주 가던 카페 앞에서 ‘잘 지내?’라고 썼다 지웠다 했어요.</p>
-        <div class="sample-reply">
-          <p>하늘색에서 못다 한 말이 떠올라요.<br>‘너도 가끔 내 생각 해?’</p>
-          <p>꽃을 건네는 손에선 그리움이,<br>등불과 두 잔에선 망설임이 보여요.</p>
-          <p>‘응, 잘 지내’로 대화가 끝나도<br>괜찮다면 먼저 연락해 보세요.</p>
-        </div>
+    <div class="examples" id="examples">
+      <h3>상담 분야별 예시</h3>
+      <p class="examples-hint">분야를 고르면 가상 상담 예시를 볼 수 있어요.</p>
+      <div class="example-tabs" role="tablist" aria-label="상담 분야 선택">
+        <button type="button" class="example-tab" id="tab-reunion" role="tab" aria-selected="true" aria-controls="panel-reunion">재회</button>
+        <button type="button" class="example-tab" id="tab-work" role="tab" aria-selected="false" aria-controls="panel-work" tabindex="-1">일</button>
+        <button type="button" class="example-tab" id="tab-money" role="tab" aria-selected="false" aria-controls="panel-money" tabindex="-1">돈</button>
       </div>
-    </details>
+
+      <div class="example-panel" id="panel-reunion" role="tabpanel" aria-labelledby="tab-reunion">
+        <p class="example-sub">재회 · 연락 · 속마음 · 관계 회복</p>
+        <p class="example-q">“헤어진 지 한 달 됐어요. 제가 먼저 연락해도 될까요?”</p>
+        <p class="example-a">안부가 궁금한 마음과 다시 만나고 싶은 마음이 함께 보이네요. 답장이 짧아도 괜찮을지 먼저 생각해 보세요. 상대도 연락을 원한다면, 처음에는 안부 한마디로 시작해 보셔도 좋아요.</p>
+        <button type="button" class="example-cta" data-topic="재회">재회 주제로 카드 뽑기</button>
+      </div>
+
+      <div class="example-panel" id="panel-work" role="tabpanel" aria-labelledby="tab-work" hidden>
+        <p class="example-sub">일 · 이직 · 진로 · 직장 관계</p>
+        <p class="example-q">“지금 회사에 남을까요, 이직을 준비할까요?”</p>
+        <p class="example-a">일 자체보다 하루의 대부분을 회의와 보고에 쓰는 게 지치셨을 수 있어요. 다음 직장에서 꼭 해 보고 싶은 일을 하나 정해 보세요. 면접에서는 그 일을 일주일에 얼마나 하는지 물어보면 판단이 한결 쉬워질 거예요.</p>
+        <button type="button" class="example-cta" data-topic="이직·직장">일 주제로 카드 뽑기</button>
+      </div>
+
+      <div class="example-panel" id="panel-money" role="tabpanel" aria-labelledby="tab-money" hidden>
+        <p class="example-sub">돈 · 수입 · 지출 · 돈 관리</p>
+        <p class="example-q">“월급은 올랐는데 왜 늘 통장에 남는 게 없을까요?”</p>
+        <p class="example-a">사람들과 만날 때 내가 먼저 지갑을 여는 일이 잦았는지 돌아보세요. 최근 모임에서 기분 좋게 쓴 돈과 거절하기 어려워 쓴 돈을 나눠 보면, 어디서부터 줄일지 보일 수 있어요.</p>
+        <button type="button" class="example-cta" data-topic="금전·사업">돈 주제로 카드 뽑기</button>
+      </div>
+    </div>
 
     <p class="reader-signature">인생의 꽃길을 안내드립니다</p>
     <div class="reader-links">
@@ -1185,6 +1274,10 @@ body.choosing { overflow: hidden; }
         <span class="after-draw">복사한 내용을 붙여넣어 DM으로 보내 주세요.</span>
         <small>본명과 연락처는 적지 않으셔도 돼요.</small>
       </p>
+      <div class="channel-links">
+        <span>인스타그램도 함께 열려 있어요</span>
+        <a href="https://www.instagram.com/minamtaro/" target="_blank" rel="noopener noreferrer">@minamtaro</a>
+      </div>
       <a class="before-draw reader-return" href="#choices">카드 뽑으러 가기</a>
       <a class="after-draw reader-return" href="#resultPanel">내 카드와 상담 내용 보기</a>
     </div>
@@ -1199,6 +1292,8 @@ body.choosing { overflow: hidden; }
     <div class="hist-list" id="histList"></div>
     <button type="button" id="moreHistory" class="text-btn" hidden>기록 더 보기</button>
   </section>
+
+  <p class="disclaimer">타로 상담은 선택을 돕기 위한 참고로 활용해 주세요.</p>
 </div>
 
 <dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
@@ -1890,6 +1985,39 @@ $("saveBtn").onclick = () => {
 };
 window.addEventListener("storage", e => {
   if (!e.key || e.key.startsWith(HIST_PREFIX)) renderHistory();
+});
+
+const exampleTabs = Array.from(document.querySelectorAll('[role="tab"][aria-controls^="panel-"]'));
+function selectExampleTab(tab, focusTab = false) {
+  exampleTabs.forEach(t => {
+    const active = t === tab;
+    t.setAttribute("aria-selected", String(active));
+    t.tabIndex = active ? 0 : -1;
+    $(t.getAttribute("aria-controls")).hidden = !active;
+  });
+  if (focusTab) tab.focus({ preventScroll: true });
+}
+exampleTabs.forEach((tab, index) => {
+  tab.onclick = () => selectExampleTab(tab);
+  tab.onkeydown = e => {
+    let nextIndex = null;
+    if (e.key === "ArrowRight") nextIndex = (index + 1) % exampleTabs.length;
+    else if (e.key === "ArrowLeft") nextIndex = (index - 1 + exampleTabs.length) % exampleTabs.length;
+    else if (e.key === "Home") nextIndex = 0;
+    else if (e.key === "End") nextIndex = exampleTabs.length - 1;
+    if (nextIndex === null) return;
+    e.preventDefault();
+    selectExampleTab(exampleTabs[nextIndex], true);
+  };
+});
+document.querySelectorAll(".example-cta").forEach(button => {
+  button.onclick = () => {
+    selectedTopic = button.dataset.topic;
+    renderChoices();
+    openPicker(!selectedColor ? colorToggle : topicToggle);
+    updateConsultation();
+    showSection($("choices"));
+  };
 });
 renderHistory();
 </script>
